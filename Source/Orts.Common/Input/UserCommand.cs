@@ -270,5 +270,8 @@ namespace ORTS.Common.Input
         [GetString("Control DP Brake")] ControlDPBrake,
         [GetString("Control DP More")] ControlDPMore,
         [GetString("Control DP Less")] ControlDPLess,
+
+        // On-screen controls
+        [GetString("Display Control Panel")] DisplayControlPanel,
     }
 }

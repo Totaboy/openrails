@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using System;
 using System.Diagnostics;
 using System.IO;
 
@@ -22,10 +23,40 @@ namespace ORTS.Common
 {
     public static class ApplicationInfo
     {
-        public static string ProcessFile => Process.GetCurrentProcess().MainModule.FileName;
-        public static string ProcessDirectory => Path.GetDirectoryName(ProcessFile);
-        static FileVersionInfo VersionInfo => FileVersionInfo.GetVersionInfo(ProcessFile);
-        public static string ProductName => VersionInfo.ProductName;
-        public static string ApplicationName => VersionInfo.FileDescription;
+        public static string ProcessFile
+        {
+            get
+            {
+                try
+                {
+                    return Process.GetCurrentProcess().MainModule?.FileName ?? AppContext.BaseDirectory;
+                }
+                catch
+                {
+                    // Android (and some sandboxes) do not expose a main module path.
+                    return AppContext.BaseDirectory;
+                }
+            }
+        }
+
+        public static string ProcessDirectory => Path.GetDirectoryName(ProcessFile) ?? AppContext.BaseDirectory;
+
+        static FileVersionInfo VersionInfo
+        {
+            get
+            {
+                try
+                {
+                    return FileVersionInfo.GetVersionInfo(ProcessFile);
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+        }
+
+        public static string ProductName => VersionInfo?.ProductName ?? "Open Rails";
+        public static string ApplicationName => VersionInfo?.FileDescription ?? ProductName;
     }
 }

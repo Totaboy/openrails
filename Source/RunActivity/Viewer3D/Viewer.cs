@@ -38,6 +38,7 @@ using Orts.Simulation.Physics;
 using Orts.Simulation.RollingStocks;
 using Orts.Simulation.Timetables;
 using Orts.Viewer3D.Popups;
+using Orts.Viewer3D.Controls;
 using Orts.Viewer3D.Processes;
 using Orts.Viewer3D.RollingStock;
 using Orts.Viewer3D.WebServices.SwitchPanel;
@@ -82,6 +83,7 @@ namespace Orts.Viewer3D
         public double AutoSaveDueAt { get; set; } = -1; // RealTime when next AutoSave is due
         InfoDisplay InfoDisplay;
         public WindowManager WindowManager { get; private set; }
+        public ControlPanel ControlPanel { get; private set; }
         public MessagesWindow MessagesWindow { get; private set; } // Game message window (special, always visible)
         public NoticeWindow NoticeWindow { get; private set; } // Game notices window (special)
         public PauseWindow PauseWindow { get; private set; } // Game paused window (special)
@@ -504,6 +506,8 @@ namespace Orts.Viewer3D
             SignalTypeDataManager = new SignalTypeDataManager(this);
 
             WindowManager = new WindowManager(this);
+            ControlPanel = new Orts.Viewer3D.Controls.ControlPanel(WindowManager);
+            WindowManager.ControlPanel = ControlPanel;
             MessagesWindow = new MessagesWindow(WindowManager);
             NoticeWindow = new NoticeWindow(WindowManager);
             PauseWindow = new PauseWindow(WindowManager);
@@ -799,6 +803,7 @@ namespace Orts.Viewer3D
                 ComposeMessageWindow.AppendMessage(UserInput.GetPressedKeys(), UserInput.GetPreviousPressedKeys());
             }
 
+            ControlPanel?.Update(elapsedTime);
             HandleUserInput(elapsedTime);
             UserInput.Handled();
             // We need to do it also here, because passing from manual to auto a ReverseFormation may be needed
@@ -954,8 +959,9 @@ namespace Orts.Viewer3D
         void HandleUserInput(ElapsedTime elapsedTime)
         {
             var train = Program.Viewer.PlayerLocomotive.Train;//DebriefEval
+            var pointerCaptured = UserInput.PointerCaptured;
 
-            if (UserInput.IsMouseLeftButtonDown || (Camera is ThreeDimCabCamera && RenderProcess.IsMouseVisible))
+            if (!pointerCaptured && (UserInput.IsMouseLeftButtonDown || (Camera is ThreeDimCabCamera && RenderProcess.IsMouseVisible)))
             {
                 Vector3 nearsource = new Vector3((float)UserInput.MouseX, (float)UserInput.MouseY, 0f);
                 Vector3 farsource = new Vector3((float)UserInput.MouseX, (float)UserInput.MouseY, 1f);
@@ -967,7 +973,8 @@ namespace Orts.Viewer3D
             if (UserInput.IsPressed(UserCommand.CameraReset))
                 Camera.Reset();
 
-            Camera.HandleUserInput(elapsedTime);
+            if (!pointerCaptured)
+                Camera.HandleUserInput(elapsedTime);
 
             if (PlayerLocomotiveViewer != null)
                 PlayerLocomotiveViewer.HandleUserInput(elapsedTime);
@@ -1011,6 +1018,8 @@ namespace Orts.Viewer3D
             if (UserInput.IsPressed(UserCommand.DisplayTrackMonitorWindow)) if (UserInput.IsDown(UserCommand.DisplayNextWindowTab)) TrackMonitorWindow.TabAction(); else TrackMonitorWindow.Visible = !TrackMonitorWindow.Visible;
             if (UserInput.IsPressed(UserCommand.DisplayTrainDrivingWindow)) if (UserInput.IsDown(UserCommand.DisplayNextWindowTab)) TrainDrivingWindow.TabAction(); else TrainDrivingWindow.Visible = !TrainDrivingWindow.Visible;
             if (UserInput.IsPressed(UserCommand.DisplayHUD)) if (UserInput.IsDown(UserCommand.DisplayNextWindowTab)) HUDWindow.TabAction(); else HUDWindow.Visible = !HUDWindow.Visible;
+            if (UserInput.IsPressed(UserCommand.DisplayControlPanel) && ControlPanel != null)
+                ControlPanel.Toggle();
             if (UserInput.IsPressed(UserCommand.DisplayStationLabels))
             {
                 if (UserInput.IsDown(UserCommand.DisplayNextWindowTab)) OSDLocations.TabAction(); else OSDLocations.Visible = !OSDLocations.Visible;

@@ -20,6 +20,7 @@ using System.IO;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using ORTS.Common.Platform;
 
 namespace ORTS.Common
 {
@@ -40,9 +41,19 @@ namespace ORTS.Common
             RegistryKey = DefaultRegistryKey;
             SettingsFilePath = Path.Combine(ApplicationInfo.ProcessDirectory, DefaultSettingsFileName);
             if (File.Exists(SettingsFilePath))
+            {
                 RegistryKey = null;
+            }
             else
+            {
+#if WINDOWS
                 SettingsFilePath = null;
+#else
+                // No registry on this platform: keep settings in a per-user INI file.
+                SettingsFilePath = PlatformServices.Current.GetSettingsFilePath(null);
+                RegistryKey = null;
+#endif
+            }
         }
 
         /// <summary>
@@ -60,13 +71,27 @@ namespace ORTS.Common
             }
             else if (!String.IsNullOrEmpty(filePath))
             {
+#if WINDOWS
                 SettingsFilePath = Path.Combine(ApplicationInfo.ProcessDirectory, filePath);
+#else
+                // Relative setting paths must resolve to a writable location on mobile;
+                // absolute paths supplied by the host are used unchanged.
+                SettingsFilePath = Path.IsPathRooted(filePath)
+                    ? filePath
+                    : Path.Combine(PlatformServices.Current.SettingsDirectory, filePath);
+#endif
                 RegistryKey = null;
             }
             else if (!String.IsNullOrEmpty(registryKey))
             {
+#if WINDOWS
                 RegistryKey = registryKey;
                 SettingsFilePath = null;
+#else
+                // Registry keys are not available; map the request to a file based store.
+                RegistryKey = null;
+                SettingsFilePath = PlatformServices.Current.GetSettingsFilePath(null);
+#endif
             }
             else
             {
@@ -171,7 +196,13 @@ namespace ORTS.Common
                 SettingStore.Discard();
                 SettingStore = null;
             }
+#if WINDOWS
             var fullPath = String.IsNullOrEmpty(filePath) ? null : Path.Combine(ApplicationInfo.ProcessDirectory, filePath);
+#else
+            var fullPath = String.IsNullOrEmpty(filePath)
+                ? null
+                : Path.IsPathRooted(filePath) ? filePath : Path.Combine(PlatformServices.Current.SettingsDirectory, filePath);
+#endif
             SettingStore = SettingsStore.GetSettingStore(fullPath, registryKey, section);
         }
 

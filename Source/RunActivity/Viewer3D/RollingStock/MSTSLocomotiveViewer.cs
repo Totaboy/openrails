@@ -238,7 +238,7 @@ namespace Orts.Viewer3D.RollingStock
             if (UserInput.IsPressed(UserCommand.DebugResetWheelSlip)) { Locomotive.Train.SignalEvent(Event._ResetWheelSlip); }
             if (UserInput.IsPressed(UserCommand.DebugToggleAdvancedAdhesion)) { Locomotive.Train.SignalEvent(Event._ResetWheelSlip); Locomotive.Simulator.UseAdvancedAdhesion = !Locomotive.Simulator.UseAdvancedAdhesion; }
 
-            ExternalDeviceState[] externalDevices = {UserInput.RDState, UserInput.WebDeviceState};
+            ExternalDeviceState[] externalDevices = {UserInput.RDState, UserInput.WebDeviceState, UserInput.HudState};
             foreach (var external in externalDevices)
             {
                 if (external == null) continue;
@@ -2343,7 +2343,7 @@ namespace Orts.Viewer3D.RollingStock
 
         public bool IsMouseWithin()
         {
-            return ControlDiscrete.MouseControl & DestinationRectangle.Contains(UserInput.MouseX, UserInput.MouseY);
+            return ControlDiscrete.MouseControl & !UserInput.PointerCaptured & DestinationRectangle.Contains(UserInput.MouseX, UserInput.MouseY);
         }
 
         public string GetControlName()

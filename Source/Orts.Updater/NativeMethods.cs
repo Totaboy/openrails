@@ -42,6 +42,7 @@ namespace ORTS.Updater
 
         public const int CMSG_ENCODED_MESSAGE = 29;
 
+#if WINDOWS
         [DllImport("crypt32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         public static extern bool CryptQueryObject(
             int dwObjectType,
@@ -74,5 +75,42 @@ namespace ORTS.Updater
             [In, Out] byte[] vData,
             ref int pcbData
         );
+#else
+        // The certificate APIs live in crypt32.dll, which is Windows only. Throw the same
+        // exception the updater uses for unsigned packages so verification is simply skipped
+        // instead of failing with a confusing Win32 error. Self-updates are not supported on
+        // non Windows hosts anyway.
+        const string UnsupportedMessage = "Cryptographic update verification is only supported on Windows.";
+
+        public static bool CryptQueryObject(
+            int dwObjectType,
+            string pvObject,
+            int dwExpectedContentTypeFlags,
+            int dwExpectedFormatTypeFlags,
+            int dwFlags,
+            int pdwMsgAndCertEncodingType,
+            int pdwContentType,
+            int pdwFormatType,
+            int phCertStore,
+            ref IntPtr phMsg,
+            int ppvContext
+        ) => throw new System.Security.Cryptography.CryptographicException(UnsupportedMessage);
+
+        public static bool CryptMsgGetParam(
+            IntPtr hCryptMsg,
+            int dwParamType,
+            int dwIndex,
+            IntPtr pvData,
+            ref int pcbData
+        ) => throw new System.Security.Cryptography.CryptographicException(UnsupportedMessage);
+
+        public static bool CryptMsgGetParam(
+            IntPtr hCryptMsg,
+            int dwParamType,
+            int dwIndex,
+            [In, Out] byte[] vData,
+            ref int pcbData
+        ) => throw new System.Security.Cryptography.CryptographicException(UnsupportedMessage);
+#endif
     }
 }

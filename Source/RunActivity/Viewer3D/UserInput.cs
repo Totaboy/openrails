@@ -52,11 +52,20 @@ namespace Orts.Viewer3D
         public static int MouseSpeedY;
         public static RailDriverState RDState;
         public static ExternalDeviceState WebDeviceState = new ExternalDeviceState();
+        public static ExternalDeviceState HudState;
+
+        /// <summary>
+        /// Set by the on-screen control panel while a pointer is over it or being dragged on it.
+        /// Consumers such as the camera and 3D cab must ignore that pointer for the frame.
+        /// </summary>
+        public static bool PointerCaptured;
 
         static InputSettings InputSettings;
 
+#if WINDOWS
         [DllImport("user32.dll")]
         static extern short GetAsyncKeyState(Keys key);
+#endif
 
         public static void Initialize(Game game)
         {
@@ -65,6 +74,7 @@ namespace Orts.Viewer3D
 
         public static void Update(Game game)
         {
+            PointerCaptured = false;
             RDState.Update();
             if (Orts.MultiPlayer.MPManager.IsMultiPlayer() && Orts.MultiPlayer.MPManager.Instance().ComposingText) return;
             if (InputSettings == null) InputSettings = game.Settings.Input;
@@ -73,7 +83,11 @@ namespace Orts.Viewer3D
             // Make sure we have an "idle" (everything released) keyboard and mouse state if the window isn't active.
             KeyboardState = game.IsActive ? new KeyboardState(GetKeysWithPrintScreenFix(Keyboard.GetState())) : new KeyboardState();
             MouseState = game.IsActive ? Mouse.GetState() : new MouseState(0, 0, LastMouseState.ScrollWheelValue, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released);
+#if WINDOWS
             MouseButtonsSwapped = System.Windows.Forms.SystemInformation.MouseButtonsSwapped;
+#else
+            MouseButtonsSwapped = false;
+#endif
 
             MouseSpeedX = Math.Abs(MouseState.X - LastMouseState.X);
             MouseSpeedY = Math.Abs(MouseState.Y - LastMouseState.Y);
@@ -136,8 +150,10 @@ namespace Orts.Viewer3D
             // the print screen key as being down. Something is eating it or something. So here we simply query that
             // key directly and forcibly add it to the list of pressed keys.
             var keys = new List<Keys>(keyboardState.GetPressedKeys());
+#if WINDOWS
             if ((GetAsyncKeyState(Keys.PrintScreen) & 0x8000) != 0)
                 keys.Add(Keys.PrintScreen);
+#endif
             return keys.ToArray();
         }
 
@@ -145,12 +161,15 @@ namespace Orts.Viewer3D
         {
             RDState?.Handled();
             WebDeviceState?.Handled();
+            HudState?.Handled();
         }
 
         public static bool IsPressed(UserCommand command)
         {
             if (ComposingMessage == true) return false;
             if (RDState != null && RDState.IsPressed(command))
+                return true;
+            if (HudState != null && HudState.IsPressed(command))
                 return true;
             var setting = InputSettings.Commands[(int)command];
             return (setting.IsKeyDown(KeyboardState) && !setting.IsKeyDown(LastKeyboardState)) ||
@@ -162,6 +181,8 @@ namespace Orts.Viewer3D
             if (ComposingMessage == true) return false;
             if (RDState != null && RDState.IsReleased(command))
                 return true;
+            if (HudState != null && HudState.IsReleased(command))
+                return true;
             var setting = InputSettings.Commands[(int)command];
             return (!setting.IsKeyDown(KeyboardState) && setting.IsKeyDown(LastKeyboardState)) ||
                 SwitchPanelModule.IsReleased(command);
@@ -171,6 +192,8 @@ namespace Orts.Viewer3D
         {
             if (ComposingMessage == true) return false;
             if (RDState != null && RDState.IsDown(command))
+                return true;
+            if (HudState != null && HudState.IsDown(command))
                 return true;
             var setting = InputSettings.Commands[(int)command];
             return setting.IsKeyDown(KeyboardState);

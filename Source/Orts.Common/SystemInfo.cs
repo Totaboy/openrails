@@ -1,4 +1,4 @@
-﻿// COPYRIGHT 2009 - 2023 by the Open Rails project.
+﻿// COPYRIGHT 2009 - 2026 by the Open Rails project.
 //
 // This file is part of Open Rails.
 //
@@ -18,23 +18,21 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Management;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Diagnostics;
+#if WINDOWS
+using System.Management;
 using SharpDX.DXGI;
+#endif
 
 namespace ORTS.Common
 {
     public static class SystemInfo
     {
         static readonly Regex NameAndVersionRegex = new Regex("^(.*?) +([0-9.]+)$");
-        static readonly NativeStructs.MemoryStatusExtended MemoryStatusExtended = new NativeStructs.MemoryStatusExtended()
-        {
-            Size = 64
-        };
 
         static SystemInfo()
         {
@@ -52,6 +50,7 @@ namespace ORTS.Common
                 Version = runtime.Groups[2].Value,
             };
 
+#if WINDOWS
             try
             {
                 // Almost nothing will correctly identify Windows 11 at this point, so we have to use WMI.
@@ -130,6 +129,31 @@ namespace ORTS.Common
                 catch (EntryPointNotFoundException) { }
                 catch (DllNotFoundException) { }
             }
+#else
+            // Cross-platform fallback: report the managed runtime view of the system. WMI,
+            // DXGI and the Win32 memory/D3D APIs do not exist outside Windows.
+            OperatingSystem = new Platform
+            {
+                Name = RuntimeInformation.OSDescription,
+                Version = Environment.OSVersion.Version.ToString(),
+                Architecture = RuntimeInformation.OSArchitecture.ToString(),
+                Language = CultureInfo.CurrentUICulture.IetfLanguageTag,
+                Languages = new[] { CultureInfo.CurrentUICulture.IetfLanguageTag },
+            };
+
+            var memory = GC.GetGCMemoryInfo();
+            InstalledMemoryMB = memory.TotalAvailableMemoryBytes > 0
+                ? (int)(memory.TotalAvailableMemoryBytes / 1024 / 1024)
+                : 0;
+
+            CPUs.Add(new CPU
+            {
+                Name = "Processor",
+                Manufacturer = RuntimeInformation.ProcessArchitecture.ToString(),
+                ThreadCount = (uint)Environment.ProcessorCount,
+                MaxClockMHz = 0,
+            });
+#endif
         }
 
         public static readonly Platform Application;
@@ -176,6 +200,12 @@ namespace ORTS.Common
             public string Manufacturer;
             public uint MemoryMB;
         }
+
+#if WINDOWS
+        static readonly NativeStructs.MemoryStatusExtended MemoryStatusExtended = new NativeStructs.MemoryStatusExtended()
+        {
+            Size = 64
+        };
 
         static class NativeStructs
         {
@@ -228,5 +258,6 @@ namespace ORTS.Common
                 IntPtr immediateContext
             );
         }
+#endif
     }
 }

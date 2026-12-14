@@ -19,7 +19,9 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 
+#if WINDOWS
 using RailDriver;
+#endif
 
 namespace ORTS.Common.Input
 {
@@ -69,6 +71,7 @@ namespace ORTS.Common.Input
             (byte)RailDriverDisplaySign.Digit_6 | (byte)RailDriverDisplaySign.Decimal, (byte)RailDriverDisplaySign.Digit_7 | (byte)RailDriverDisplaySign.Decimal,
             (byte)RailDriverDisplaySign.Digit_8 | (byte)RailDriverDisplaySign.Decimal, (byte)RailDriverDisplaySign.Digit_9 | (byte)RailDriverDisplaySign.Decimal};
 
+#if WINDOWS
         private readonly PIEDevice device;
 
         private static RailDriverDevice instance;
@@ -211,5 +214,50 @@ namespace ORTS.Common.Input
                 device.WriteData(writeBuffer);
             }
         }
+#else
+        // No RailDriver hardware (or HID stack) on this platform: expose the same API as a
+        // permanently disabled device so callers do not need platform specific code.
+        private static RailDriverDevice instance;
+
+        public int WriteBufferSize => 0;
+
+        public int ReadBufferSize => 0;
+
+        public int WriteData(byte[] writeBuffer) => -1;
+
+        public byte[] GetReadBuffer() => new byte[0];
+
+        public int ReadCurrentData(ref byte[] data) => -1;
+
+        public void Shutdown() { }
+
+        public bool Enabled => false;
+
+        public static RailDriverDevice Instance
+        {
+            get
+            {
+                if (null == instance)
+                {
+                    instance = new RailDriverDevice();
+                }
+                return instance;
+            }
+        }
+
+        private RailDriverDevice() { }
+
+        public void SetLeds(byte led1, byte led2, byte led3) { }
+
+        public void SetLeds(RailDriverDisplaySign led1, RailDriverDisplaySign led2, RailDriverDisplaySign led3) { }
+
+        public void SetLedsNumeric(uint value) { }
+
+        public void SetLedsNumeric(double value) { }
+
+        public void ClearDisplay() { }
+
+        public void EnableSpeaker(bool state) { }
+#endif
     }
 }

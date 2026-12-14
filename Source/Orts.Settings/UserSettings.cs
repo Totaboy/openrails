@@ -457,6 +457,15 @@ namespace ORTS.Settings
         [Default(0)] // TrackMonitor.DisplayMode.All
         public int TrackMonitorDisplayMode { get; set; }
 
+        [Default(false)]
+        public bool ControlPanelVisible { get; set; }
+        [Default(true)]
+        public bool ControlPanelAuto { get; set; }
+        [Default(100)]
+        public int ControlPanelScale { get; set; }
+        [Default(0)] // 0 = Basic, 1 = Full
+        public int ControlPanelMode { get; set; }
+
         // Content form settings
         [Default("")]
         public string ContentInstallPath { get; set; }

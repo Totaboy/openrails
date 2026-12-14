@@ -21,6 +21,7 @@
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Orts.Viewer3D.Controls;
 using ORTS.Common;
 using System;
 using System.Collections.Generic;
@@ -63,6 +64,11 @@ namespace Orts.Viewer3D.Popups
 		Matrix XNAProjection = Matrix.Identity;
         internal Point ScreenSize = new Point(10000, 10000); // Arbitrary but necessary.
         RenderTarget2D Screen;
+
+        /// <summary>
+        /// Optional on-screen locomotive controls, drawn above all popup windows.
+        /// </summary>
+        public ControlPanel ControlPanel { get; set; }
 
         public WindowManager(Viewer viewer)
         {
@@ -220,7 +226,7 @@ namespace Orts.Viewer3D.Popups
         public override void Draw(GraphicsDevice graphicsDevice)
 		{
 			// Nothing visible? Nothing more to do!
-			if (!VisibleWindows.Any())
+			if (!VisibleWindows.Any() && (ControlPanel == null || !ControlPanel.Visible))
 				return;
 
 			// Construct a view where (0, 0) is the top-left and (width, height) is
@@ -259,6 +265,12 @@ namespace Orts.Viewer3D.Popups
                 }
 
             }
+            if (ControlPanel != null && ControlPanel.Visible)
+            {
+                SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied);
+                ControlPanel.Draw(SpriteBatch);
+                SpriteBatch.End();
+            }
             // For performance, we call SpriteBatch.Begin() with SaveStateMode.None above, but we now need to restore
             // the state ourselves.
             graphicsDevice.BlendState = BlendState.Opaque;
@@ -296,6 +308,12 @@ namespace Orts.Viewer3D.Popups
 		[CallOnThread("Updater")]
         public void HandleUserInput(ElapsedTime elapsedTime)
         {
+            if (UserInput.PointerCaptured)
+            {
+                mouseActiveWindow = null;
+                return;
+            }
+
 			if (UserInput.IsMouseLeftButtonPressed)
 			{
 				mouseDownPosition = new Point(UserInput.MouseX, UserInput.MouseY);

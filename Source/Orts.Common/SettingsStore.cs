@@ -23,7 +23,10 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using ORTS.Common.Platform;
+#if WINDOWS
 using Microsoft.Win32;
+#endif
 
 namespace ORTS.Common
 {
@@ -162,14 +165,33 @@ namespace ORTS.Common
         /// <returns>The created SettingsStore</returns>
 		public static SettingsStore GetSettingStore(string filePath, string registryKey, string section)
 		{
-			if (!String.IsNullOrEmpty(filePath) && File.Exists(filePath))
+			if (!String.IsNullOrEmpty(filePath))
+			{
+#if WINDOWS
+				// On Windows a missing INI file keeps the historic behaviour of falling back
+				// to the registry below.
+				if (File.Exists(filePath))
+					return new SettingsStoreLocalIni(filePath, section);
+#else
+				// Other platforms use the file store even when the file does not exist yet;
+				// it is created on the first write.
 				return new SettingsStoreLocalIni(filePath, section);
+#endif
+			}
 			if (!String.IsNullOrEmpty(registryKey))
+			{
+#if WINDOWS
 				return new SettingsStoreRegistry(registryKey, section);
+#else
+				// No registry on this platform: transparently map the key to a per-user file.
+				return PlatformServices.Current.CreateSettingsStore(null, registryKey, section);
+#endif
+			}
 			throw new ArgumentException("Neither 'filePath' nor 'registryKey' arguments are valid.");
 		}
 	}
 
+#if WINDOWS
 	/// <summary>
     /// Registry implementation of <see cref="SettingsStore"/>.
 	/// </summary>
@@ -348,6 +370,8 @@ namespace ORTS.Common
         }
 	}
 
+#endif
+
 	/// <summary>
     /// INI file implementation of <see cref="SettingsStore"/>.
 	/// </summary>
@@ -369,17 +393,7 @@ namespace ORTS.Common
         /// <returns></returns>
         public string[] GetSectionNames()
         {
-            var buffer = new String('\0', 256);
-            while (true)
-            {
-                var length = NativeMethods.GetPrivateProfileString(null, null, null, buffer, buffer.Length, FilePath);
-                if (length < buffer.Length - 2)
-                {
-                    buffer = buffer.Substring(0, length);
-                    break;
-                }
-                buffer = new String('\0', buffer.Length * 2);
-            }
+            var buffer = GetSectionNamesRaw();
             if (buffer.Length == 0)
                 return null;
 
@@ -387,22 +401,50 @@ namespace ORTS.Common
         }
 
         /// <summary>
+        /// Read all section names from the backing store.
+        /// </summary>
+        string GetSectionNamesRaw()
+        {
+#if WINDOWS
+            var buffer = new String('\0', 256);
+            while (true)
+            {
+                var length = NativeMethods.GetPrivateProfileString(null, null, null, buffer, buffer.Length, FilePath);
+                if (length < buffer.Length - 2)
+                    return buffer.Substring(0, length);
+                buffer = new String('\0', buffer.Length * 2);
+            }
+#else
+            return String.Join("\0", ManagedIni.ReadSectionNames(FilePath));
+#endif
+        }
+
+        /// <summary>
         /// Return an array of all setting-names that are in the store
         /// </summary>
         public override string[] GetUserNames()
         {
+            var buffer = GetSectionRaw();
+            return buffer.Split('\0').Where(s => s.Contains('=')).Select(s => s.Split('=')[0]).ToArray();
+        }
+
+        /// <summary>
+        /// Read the raw "key=value" entries of the current section.
+        /// </summary>
+        string GetSectionRaw()
+        {
+#if WINDOWS
             var buffer = new String('\0', 256);
             while (true)
             {
                 var length = NativeMethods.GetPrivateProfileSection(Section, buffer, buffer.Length, FilePath);
                 if (length < buffer.Length - 2)
-                {
-                    buffer = buffer.Substring(0, length);
-                    break;
-                }
+                    return buffer.Substring(0, length);
                 buffer = new String('\0', buffer.Length * 2);
             }
-            return buffer.Split('\0').Where(s => s.Contains('=')).Select(s => s.Split('=')[0]).ToArray();
+#else
+            return String.Join("\0", ManagedIni.ReadSection(FilePath, Section).Select(pair => pair.Key + "=" + pair.Value));
+#endif
         }
 
         /// <summary>
@@ -415,17 +457,7 @@ namespace ORTS.Common
         {
             AssertGetUserValueType(expectedType);
 
-            var buffer = new String('\0', 256);
-            while (true)
-            {
-                var length = NativeMethods.GetPrivateProfileString(Section, name, null, buffer, buffer.Length, FilePath);
-                if (length < buffer.Length - 1)
-                {
-                    buffer = buffer.Substring(0, length);
-                    break;
-                }
-                buffer = new String('\0', buffer.Length * 2);
-            }
+            var buffer = GetValueRaw(name);
             if (buffer.Length == 0)
                 return null;
 
@@ -481,13 +513,56 @@ namespace ORTS.Common
         }
 
         /// <summary>
+        /// Read the raw string value of a setting from the backing store.
+        /// </summary>
+        string GetValueRaw(string name)
+        {
+#if WINDOWS
+            var buffer = new String('\0', 256);
+            while (true)
+            {
+                var length = NativeMethods.GetPrivateProfileString(Section, name, null, buffer, buffer.Length, FilePath);
+                if (length < buffer.Length - 1)
+                    return buffer.Substring(0, length);
+                buffer = new String('\0', buffer.Length * 2);
+            }
+#else
+            return ManagedIni.ReadValue(FilePath, Section, name) ?? String.Empty;
+#endif
+        }
+
+        /// <summary>
+        /// Write the raw string value of a setting to the backing store.
+        /// </summary>
+        void SetValueRaw(string name, string value)
+        {
+#if WINDOWS
+            NativeMethods.WritePrivateProfileString(Section, name, value, FilePath);
+#else
+            ManagedIni.WriteValue(FilePath, Section, name, value);
+#endif
+        }
+
+        /// <summary>
+        /// Remove a setting from the backing store.
+        /// </summary>
+        void DeleteValueRaw(string name)
+        {
+#if WINDOWS
+            NativeMethods.WritePrivateProfileString(Section, name, null, FilePath);
+#else
+            ManagedIni.WriteValue(FilePath, Section, name, null);
+#endif
+        }
+
+        /// <summary>
         /// Set a value of a user setting
         /// </summary>
         /// <param name="name">name of the setting</param>
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, bool value)
 		{
-			NativeMethods.WritePrivateProfileString(Section, name, "bool:" + (value ? "true" : "false"), FilePath);
+			SetValueRaw(name, "bool:" + (value ? "true" : "false"));
 		}
 
         /// <summary>
@@ -497,7 +572,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, int value)
         {
-            NativeMethods.WritePrivateProfileString(Section, name, "int:" + Uri.EscapeDataString(value.ToString(CultureInfo.InvariantCulture)), FilePath);
+            SetValueRaw(name, "int:" + Uri.EscapeDataString(value.ToString(CultureInfo.InvariantCulture)));
         }
 
         /// <summary>
@@ -507,7 +582,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, long value)
         {
-            NativeMethods.WritePrivateProfileString(Section, name, "long:" + Uri.EscapeDataString(value.ToString(CultureInfo.InvariantCulture)), FilePath);
+            SetValueRaw(name, "long:" + Uri.EscapeDataString(value.ToString(CultureInfo.InvariantCulture)));
         }
 
         /// <summary>
@@ -517,7 +592,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, DateTime value)
         {
-            NativeMethods.WritePrivateProfileString(Section, name, "DateTime:" + Uri.EscapeDataString(value.ToBinary().ToString(CultureInfo.InvariantCulture)), FilePath);
+            SetValueRaw(name, "DateTime:" + Uri.EscapeDataString(value.ToBinary().ToString(CultureInfo.InvariantCulture)));
         }
 
         /// <summary>
@@ -527,7 +602,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, TimeSpan value)
         {
-            NativeMethods.WritePrivateProfileString(Section, name, "TimeSpan:" + Uri.EscapeDataString(value.Ticks.ToString(CultureInfo.InvariantCulture)), FilePath);
+            SetValueRaw(name, "TimeSpan:" + Uri.EscapeDataString(value.Ticks.ToString(CultureInfo.InvariantCulture)));
         }
 
         /// <summary>
@@ -537,7 +612,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, string value)
 		{
-			NativeMethods.WritePrivateProfileString(Section, name, "string:" + Uri.EscapeDataString(value), FilePath);
+			SetValueRaw(name, "string:" + Uri.EscapeDataString(value));
 		}
 
         /// <summary>
@@ -547,7 +622,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, int[] value)
 		{
-			NativeMethods.WritePrivateProfileString(Section, name, "int[]:" + String.Join(",", ((int[])value).Select(v => Uri.EscapeDataString(v.ToString(CultureInfo.InvariantCulture))).ToArray()), FilePath);
+			SetValueRaw(name, "int[]:" + String.Join(",", ((int[])value).Select(v => Uri.EscapeDataString(v.ToString(CultureInfo.InvariantCulture))).ToArray()));
 		}
 
         /// <summary>
@@ -557,7 +632,7 @@ namespace ORTS.Common
         /// <param name="value">value of the setting</param>
         public override void SetUserValue(string name, string[] value)
 		{
-			NativeMethods.WritePrivateProfileString(Section, name, "string[]:" + String.Join(",", value.Select(v => Uri.EscapeDataString(v)).ToArray()), FilePath);
+			SetValueRaw(name, "string[]:" + String.Join(",", value.Select(v => Uri.EscapeDataString(v)).ToArray()));
 		}
 
         /// <summary>
@@ -566,7 +641,7 @@ namespace ORTS.Common
         /// <param name="name">name of the setting</param>
         public override void DeleteUserValue(string name)
 		{
-			NativeMethods.WritePrivateProfileString(Section, name, null, FilePath);
+			DeleteValueRaw(name);
 		}
 
         /// <summary>
@@ -582,10 +657,13 @@ namespace ORTS.Common
 
     // TODO: This class and its methods should be internal visibility.
     /// <summary>
-    /// Native methods for interacting with INI files.
+    /// Native methods for interacting with INI files. On Windows these call the Win32 profile
+    /// API; all other platforms use the managed <see cref="ManagedIni"/> implementation so
+    /// that simulation scripts can keep reading and writing their INI parameter files.
     /// </summary>
 	public static class NativeMethods
 	{
+#if WINDOWS
         /// <summary>
         /// Retrieves all the keys and values for the specified section of an initialization file.
         /// </summary>
@@ -643,5 +721,215 @@ namespace ORTS.Common
         /// If the function fails, or if it flushes the cached version of the most recently accessed initialization file, the return value is zero. To get extended error information, call GetLastError.</returns>
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern int WritePrivateProfileString(string sectionName, string keyName, string value, string fileName);
+#else
+        /// <summary>
+        /// Managed equivalent of the Win32 profile API. The <c>string</c> buffer overloads
+        /// cannot be filled through managed code and are only kept for source compatibility;
+        /// callers should use the <see cref="StringBuilder"/> overload.
+        /// </summary>
+        public static int GetPrivateProfileSection(string sectionName, string value, int size, string fileName)
+        {
+            return 0;
+        }
+
+        /// <summary>
+        /// Managed equivalent of <c>GetPrivateProfileString</c> with the Win32 string buffer
+        /// signature. Kept for source compatibility; use the <see cref="StringBuilder"/>
+        /// overload to receive data.
+        /// </summary>
+        public static int GetPrivateProfileString(string sectionName, string keyName, string defaultValue, string value, int size, string fileName)
+        {
+            return 0;
+        }
+
+        /// <summary>
+        /// Managed equivalent of <c>GetPrivateProfileString</c> using a mutable
+        /// <see cref="StringBuilder"/> buffer.
+        /// </summary>
+        public static int GetPrivateProfileString(string sectionName, string keyName, string defaultValue, StringBuilder value, int size, string fileName)
+        {
+            if (value == null)
+                return 0;
+
+            string text;
+            if (sectionName == null)
+                text = String.Join("\0", ManagedIni.ReadSectionNames(fileName));
+            else if (keyName == null)
+                text = String.Join("\0", ManagedIni.ReadSection(fileName, sectionName).Select(pair => pair.Key));
+            else
+                text = ManagedIni.ReadValue(fileName, sectionName, keyName) ?? defaultValue ?? String.Empty;
+
+            if (size > 0 && text.Length > size - 1)
+                text = text.Substring(0, size - 1);
+
+            value.Clear();
+            value.Append(text);
+            return text.Length;
+        }
+
+        /// <summary>
+        /// Managed equivalent of <c>WritePrivateProfileString</c>. A <c>null</c> value deletes
+        /// the key, matching the Win32 behaviour.
+        /// </summary>
+        public static int WritePrivateProfileString(string sectionName, string keyName, string value, string fileName)
+        {
+            if (String.IsNullOrEmpty(fileName) || String.IsNullOrEmpty(keyName))
+                return 0;
+
+            ManagedIni.WriteValue(fileName, sectionName ?? String.Empty, keyName, value);
+            return 1;
+        }
+#endif
+    }
+
+    /// <summary>
+    /// Minimal managed INI reader/writer used on platforms without the Win32 profile API.
+    /// The on-disk format matches <c>GetPrivateProfileString</c>: sections in brackets and
+    /// <c>key=value</c> entries.
+    /// </summary>
+    static class ManagedIni
+    {
+        sealed class IniSection
+        {
+            public IniSection(string name)
+            {
+                Name = name;
+            }
+
+            public string Name { get; }
+
+            public List<KeyValuePair<string, string>> Values { get; } = new List<KeyValuePair<string, string>>();
+        }
+
+        static readonly object Sync = new object();
+
+        public static string[] ReadSectionNames(string path)
+        {
+            lock (Sync)
+                return Parse(path).Select(section => section.Name).ToArray();
+        }
+
+        public static KeyValuePair<string, string>[] ReadSection(string path, string section)
+        {
+            lock (Sync)
+            {
+                var match = FindSection(Parse(path), section);
+                return match == null ? new KeyValuePair<string, string>[0] : match.Values.ToArray();
+            }
+        }
+
+        public static string ReadValue(string path, string section, string key)
+        {
+            lock (Sync)
+            {
+                var match = FindSection(Parse(path), section);
+                if (match == null)
+                    return null;
+
+                foreach (var pair in match.Values)
+                {
+                    if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase))
+                        return pair.Value;
+                }
+
+                return null;
+            }
+        }
+
+        public static void WriteValue(string path, string section, string key, string value)
+        {
+            lock (Sync)
+            {
+                var sections = Parse(path);
+                var match = FindSection(sections, section);
+                if (match == null)
+                {
+                    match = new IniSection(section);
+                    sections.Add(match);
+                }
+
+                var index = match.Values.FindIndex(pair => string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase));
+                if (value == null)
+                {
+                    if (index >= 0)
+                        match.Values.RemoveAt(index);
+                }
+                else if (index >= 0)
+                {
+                    match.Values[index] = new KeyValuePair<string, string>(match.Values[index].Key, value);
+                }
+                else
+                {
+                    match.Values.Add(new KeyValuePair<string, string>(key, value));
+                }
+
+                Write(path, sections);
+            }
+        }
+
+        static IniSection FindSection(List<IniSection> sections, string section)
+        {
+            foreach (var candidate in sections)
+            {
+                if (string.Equals(candidate.Name, section, StringComparison.OrdinalIgnoreCase))
+                    return candidate;
+            }
+
+            return null;
+        }
+
+        static List<IniSection> Parse(string path)
+        {
+            var sections = new List<IniSection>();
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                return sections;
+
+            IniSection current = null;
+            foreach (var rawLine in File.ReadAllLines(path))
+            {
+                var line = rawLine.Trim();
+                if (line.Length == 0 || line[0] == ';' || line[0] == '#')
+                    continue;
+
+                if (line[0] == '[' && line[line.Length - 1] == ']')
+                {
+                    current = new IniSection(line.Substring(1, line.Length - 2).Trim());
+                    sections.Add(current);
+                    continue;
+                }
+
+                var equals = line.IndexOf('=');
+                if (equals > 0 && current != null)
+                {
+                    var name = line.Substring(0, equals).Trim();
+                    var value = line.Substring(equals + 1).Trim();
+                    current.Values.Add(new KeyValuePair<string, string>(name, value));
+                }
+            }
+
+            return sections;
+        }
+
+        static void Write(string path, List<IniSection> sections)
+        {
+            var directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory))
+                Directory.CreateDirectory(directory);
+
+            var lines = new List<string>();
+            foreach (var section in sections)
+            {
+                lines.Add("[" + section.Name + "]");
+                foreach (var pair in section.Values)
+                    lines.Add(pair.Key + "=" + pair.Value);
+                lines.Add(String.Empty);
+            }
+
+            // Write to a temporary file first so a crash or full disk cannot truncate the
+            // existing settings file.
+            var tempPath = path + ".tmp";
+            File.WriteAllLines(tempPath, lines, new UTF8Encoding(false));
+            File.Move(tempPath, path, true);
+        }
     }
 }

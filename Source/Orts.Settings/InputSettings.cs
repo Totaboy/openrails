@@ -136,6 +136,7 @@ namespace ORTS.Settings
         }
 
         #region External APIs
+#if WINDOWS
         enum MapVirtualKeyType
         {
             VirtualToCharacter = 2,
@@ -150,6 +151,7 @@ namespace ORTS.Settings
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern int GetKeyNameText(int scanCode, [Out] char[] name, int nameLength);
+#endif
         #endregion
 
         // Keyboard scancodes are basically constant; some keyboards have extra buttons (e.g. UK ones tend to have an
@@ -246,6 +248,7 @@ namespace ORTS.Settings
 
         public void DumpToGraphic(string filePath)
         {
+#if WINDOWS
             var keyWidth = 50;
             var keyHeight = 4 * keyWidth;
             var keySpacing = 5;
@@ -282,6 +285,11 @@ namespace ORTS.Settings
                 });
             }
             keyboardLayoutBitmap.Save(filePath, System.Drawing.Imaging.ImageFormat.Png);
+#else
+            // System.Drawing.Common is not usable outside Windows. This is a developer-only
+            // diagnostic and is not needed on mobile or headless hosts.
+            throw new PlatformNotSupportedException("Keyboard layout graphics can only be generated on Windows.");
+#endif
         }
 
         public static void Scale(ref Rectangle rectangle, int scaleX, int scaleY)
@@ -507,6 +515,7 @@ namespace ORTS.Settings
             Commands[(int)UserCommand.DisplayCarLabels] = new UserCommandModifiableKeyInput(0x41, Commands[(int)UserCommand.DisplayNextWindowTab]);
             Commands[(int)UserCommand.DisplayCompassWindow] = new UserCommandKeyInput(0x0B);
             Commands[(int)UserCommand.DisplayHelpWindow] = new UserCommandModifiableKeyInput(0x3B, Commands[(int)UserCommand.DisplayNextWindowTab]);
+            Commands[(int)UserCommand.DisplayControlPanel] = new UserCommandKeyInput(0x57, KeyModifiers.Control);
             Commands[(int)UserCommand.DisplayHUD] = new UserCommandModifiableKeyInput(0x3F, KeyModifiers.Alt, Commands[(int)UserCommand.DisplayNextWindowTab]);
             Commands[(int)UserCommand.DisplayTrainDrivingWindow] = new UserCommandModifiableKeyInput(0x3F, Commands[(int)UserCommand.DisplayNextWindowTab]);
             Commands[(int)UserCommand.DisplayTrainCarOperationsWindow] = new UserCommandKeyInput(0x43);
@@ -646,16 +655,23 @@ namespace ORTS.Settings
 
         public static Keys GetScanCodeKeys(int scanCode)
         {
+#if WINDOWS
             var sc = scanCode;
             if (scanCode >= 0x0100)
                 sc = 0xE100 | (scanCode & 0x7F);
             else if (scanCode >= 0x0080)
                 sc = 0xE000 | (scanCode & 0x7F);
             return (Keys)MapVirtualKey(sc, MapVirtualKeyType.ScanToVirtualEx);
+#else
+            // Physical Windows scan codes are not available on this platform. Mobile hosts use
+            // touch/gamepad input rather than scan code based keyboard bindings.
+            return Keys.None;
+#endif
         }
 
         public static string GetScanCodeKeyName(int scanCode)
         {
+#if WINDOWS
             var xnaName = Enum.GetName(typeof(Keys), GetScanCodeKeys(scanCode));
             var keyNameBuffer = new char[32];
             var keyNameLength = GetKeyNameText(scanCode << 16, keyNameBuffer, keyNameBuffer.Length);
@@ -674,6 +690,9 @@ namespace ORTS.Settings
 
             // If we failed to convert the scan code to a name, show the scan code for debugging.
             return String.Format(" [sc=0x{0:X2}]", scanCode);
+#else
+            return String.Format(" [sc=0x{0:X2}]", scanCode);
+#endif
         }
     }
 

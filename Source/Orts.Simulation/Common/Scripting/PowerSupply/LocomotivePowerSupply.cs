@@ -18,6 +18,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Orts.Simulation;
 using Orts.Simulation.Physics;
 using Orts.Simulation.RollingStocks;
@@ -620,18 +621,15 @@ namespace ORTS.Scripting.Api
 
         protected T LoadParameter<T>(string sectionName, string keyName, T defaultValue)
         {
-            string buffer;
-            int length;
-
             if (File.Exists(LpsHost.ParametersFileName))
             {
-                buffer = new string('\0', 256);
-                length = NativeMethods.GetPrivateProfileString(sectionName, keyName, null, buffer, buffer.Length, LpsHost.ParametersFileName);
+                var buffer = new StringBuilder(256);
+                var length = NativeMethods.GetPrivateProfileString(sectionName, keyName, null, buffer, buffer.Capacity, LpsHost.ParametersFileName);
 
                 if (length > 0)
                 {
-                    buffer = buffer.Trim('\0').Trim();
-                    return (T)Convert.ChangeType(buffer, typeof(T), System.Globalization.CultureInfo.InvariantCulture);
+                    var text = buffer.ToString().Trim();
+                    return (T)Convert.ChangeType(text, typeof(T), System.Globalization.CultureInfo.InvariantCulture);
                 }
             }
 
