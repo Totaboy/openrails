@@ -39,6 +39,12 @@
     <Compile Remove="Viewer3D\Map\**\*.cs" />
     <Compile Remove="Viewer3D\Debugging\**\*.cs" />
     <Compile Remove="Viewer3D\UserInputRailDriver.cs" />
+    <!-- Their .resx files contain Windows Forms designer resources, which cannot be
+         compiled without the serialization support of the desktop framework. -->
+    <EmbeddedResource Remove="Viewer3D\Map\**" />
+    <EmbeddedResource Remove="Viewer3D\Debugging\**" />
+    <None Remove="Viewer3D\Map\**" />
+    <None Remove="Viewer3D\Debugging\**" />
     <!-- System.Drawing is only needed for the type declarations (FontStyle); the GDI+ drawing
          paths are replaced by SkiaSharp on Android. -->
     <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
