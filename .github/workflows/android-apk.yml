@@ -1,0 +1,59 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android]
+
+jobs:
+  apk:
+    # The Android workload is not available for linux-arm64, so the APK is built on a
+    # Windows runner. This job is the only place where net8.0-android is ever compiled.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      - name: Report toolchain
+        run: |
+          dotnet --info
+          Write-Host "ANDROID_HOME=$env:ANDROID_HOME"
+
+      - name: Build Windows target (regression check)
+        run: dotnet build Source/RunActivity/RunActivity.csproj -c Debug -f net6-windows
+
+      - name: Publish Android APK
+        run: >
+          dotnet publish Source/RunActivity/RunActivity.csproj
+          -f net8.0-android
+          -c Release
+          -p:AndroidPackageFormat=apk
+
+      - name: Collect APK
+        if: always()
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Get-ChildItem -Recurse -Filter *.apk | ForEach-Object {
+            Write-Host $_.FullName
+            Copy-Item $_.FullName artifacts/
+          }
+          Get-ChildItem artifacts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openrails-android-apk
+          path: artifacts/*.apk
+          if-no-files-found: warn
