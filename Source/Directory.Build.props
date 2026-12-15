@@ -2,17 +2,39 @@
   <PropertyGroup>
     <Version Condition="'$(DesignTimeBuild)' != 'true' OR '$(BuildingProject)' == 'true'">0.0.$([System.DateTime]::UtcNow.Date.Subtract($([System.DateTime]::Parse("2000-01-01"))).TotalDays).$([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::UtcNow.TimeOfDay.TotalSeconds), 2))))</Version>
     <AssemblyVersion Condition="'$(DesignTimeBuild)' != 'true' OR '$(BuildingProject)' == 'true'">0.0.$([System.DateTime]::UtcNow.Date.Subtract($([System.DateTime]::Parse("2000-01-01"))).TotalDays).$([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::UtcNow.TimeOfDay.TotalSeconds), 2))))</AssemblyVersion>
-    <OutputPath>$(MSBuildThisFileDirectory)\..\Program\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>false</SelfContained>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!--
       Platforms built by the Open Rails projects. Override on the command line to build a
       single platform on a machine that lacks the other platform's workload, e.g.
       -p:OrtsTargetFrameworks=net6-windows
     -->
     <OrtsTargetFrameworks Condition="'$(OrtsTargetFrameworks)' == ''">net6-windows;net8.0-android</OrtsTargetFrameworks>
+  </PropertyGroup>
+
+  <!--
+    Desktop layout. These paths are read by Microsoft.Common.props, which latches OutDir and
+    IntermediateOutputPath before Directory.Build.targets is imported, so they have to live
+    here rather than in the .targets file.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'net8.0-android'">
+    <OutputPath>$(MSBuildThisFileDirectory)\..\Program\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <!--
+    Android uses the platform defaults for every output path, so that the Android SDK's own
+    packaging (which expects bin/obj layouts under the project) sees a consistent tree.
+    PlatformTarget has to agree with the runtime identifier or the SDK fails with NETSDK1032.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <PlatformTarget>ARM64</PlatformTarget>
+    <SelfContained>true</SelfContained>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Android 5.0; MonoGame's Android backend targets this as the minimum API level. -->
+    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 </Project>

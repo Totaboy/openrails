@@ -2,9 +2,10 @@
   <!--
     Open Rails Android port.
 
-    Directory.Build.props is evaluated before the project file, so $(TargetFramework) is not
-    available there. This file is evaluated last, which lets us adjust per-target-framework
-    settings without touching the Windows build.
+    Directory.Build.props is evaluated before the project file, so $(TargetFramework) is only
+    available there when MSBuild is building an inner (single platform) target, which is also
+    the only time these settings matter. This file is evaluated last, which lets us adjust
+    target-framework specific settings without touching the Windows build.
   -->
   <PropertyGroup Condition="'$(TargetFramework)' == 'net6-windows'">
     <!--
@@ -12,21 +13,5 @@
       platform-specific code paths have to opt in explicitly.
     -->
     <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
-    <!-- The Windows-only defaults from Directory.Build.props must not apply to Android. -->
-    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-    <!--
-      Directory.Build.props sets RuntimeIdentifier=win-x64, from which the SDK infers
-      PlatformTarget=x64 before this file is evaluated. Keep the two in agreement or the
-      RuntimeIdentifier/PlatformTarget compatibility check fails with NETSDK1032.
-    -->
-    <PlatformTarget>ARM64</PlatformTarget>
-    <SelfContained>true</SelfContained>
-    <OutputPath>$(MSBuildThisFileDirectory)..\obj\android\$(MSBuildProjectName)\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
-    <!-- Android 5.0; MonoGame's Android backend targets this as the minimum API level. -->
-    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 </Project>
