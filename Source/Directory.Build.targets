@@ -2,12 +2,20 @@
   <!--
     Open Rails Android port.
 
-    Directory.Build.props sets RuntimeIdentifier/SelfContained/OutputPath globally, but it is
-    evaluated before the project file, so $(TargetFramework) is not yet available there. This
-    file is evaluated last, which lets us undo the Windows-only defaults for the Android target
-    framework without touching the Windows build.
+    Directory.Build.props is evaluated before the project file, so $(TargetFramework) is not
+    available there. This file is evaluated last, which lets us adjust per-target-framework
+    settings without touching the Windows build.
   -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net6-windows'">
+    <!--
+      The SDK does not define WINDOWS for the short "net6-windows" TFM spelling, so the
+      platform-specific code paths have to opt in explicitly.
+    -->
+    <DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <!-- The Windows-only defaults from Directory.Build.props must not apply to Android. -->
     <RuntimeIdentifier></RuntimeIdentifier>
     <SelfContained></SelfContained>
     <OutputPath>$(MSBuildThisFileDirectory)..\obj\android\$(MSBuildProjectName)\</OutputPath>
