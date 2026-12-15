@@ -187,6 +187,7 @@ namespace Orts.Viewer3D
             {
                 if (ext == ".bmp" || ext == ".png")
                 {
+#if WINDOWS
                     using (var image = System.Drawing.Image.FromStream(stream))
                     {
                         using (var memoryStream = new MemoryStream())
@@ -204,6 +205,30 @@ namespace Orts.Viewer3D
                             return Texture2D.FromStream(graphicsDevice, memoryStream);
                         }
                     }
+#else
+                    // System.Drawing.Common is not available on Android, so the crop is done
+                    // with SkiaSharp and the result is handed to MonoGame as an encoded PNG.
+                    using (var source = SkiaSharp.SKBitmap.Decode(stream))
+                    using (var cropped = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(MapRectangle.Width, MapRectangle.Height, source.ColorType, source.AlphaType)))
+                    {
+                        using (var canvas = new SkiaSharp.SKCanvas(cropped))
+                        {
+                            canvas.DrawBitmap(source,
+                                new SkiaSharp.SKRect(MapRectangle.X, MapRectangle.Y, MapRectangle.X + MapRectangle.Width, MapRectangle.Y + MapRectangle.Height),
+                                new SkiaSharp.SKRect(0, 0, MapRectangle.Width, MapRectangle.Height));
+                            canvas.Flush();
+                        }
+
+                        using (var image = SkiaSharp.SKImage.FromBitmap(cropped))
+                        using (var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100))
+                        using (var memoryStream = new MemoryStream())
+                        {
+                            data.SaveTo(memoryStream);
+                            memoryStream.Seek(0, SeekOrigin.Begin);
+                            return Texture2D.FromStream(graphicsDevice, memoryStream);
+                        }
+                    }
+#endif
                 }
                 else
                 {

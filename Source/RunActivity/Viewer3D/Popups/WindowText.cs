@@ -27,7 +27,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
+#if WINDOWS
 using Font = System.Drawing.Font;
+#else
+using Font = Orts.Viewer3D.Popups.SkiaTextFont;
+#endif
 using FontStyle = System.Drawing.FontStyle;
 using GraphicsUnit = System.Drawing.GraphicsUnit;
 
@@ -39,6 +43,24 @@ namespace Orts.Viewer3D.Popups
         //   All accesses must be done in local variables. No modifications to the objects are allowed except by
         //   assignment of a new instance (possibly cloned and then modified).
         Dictionary<string, WindowTextFont> Fonts = new Dictionary<string, WindowTextFont>();
+
+        /// <summary>
+        /// Ratio between logical points and device pixels. The desktop path asks GDI+ for the
+        /// device DPI; Android reports it as the display density.
+        /// </summary>
+        static float DpiScale
+        {
+            get
+            {
+#if WINDOWS
+                using (var graphics = System.Drawing.Graphics.FromHwnd(IntPtr.Zero))
+                    return graphics.DpiY / 96f;
+#else
+                var density = ORTS.Common.Platform.PlatformServices.Current.ScreenMetrics.Density;
+                return density > 0 ? density : 1f;
+#endif
+            }
+        }
 
         /// <summary>
         /// Provides a <see cref="WindowTextFont"/> for the specified <paramref name="fontFamily"/>,
@@ -55,7 +77,7 @@ namespace Orts.Viewer3D.Popups
         /// size and style.</returns>
         public WindowTextFont GetScaled(string fontFamily, float sizeInPt, FontStyle style)
         {
-            return GetExact(fontFamily, sizeInPt * System.Drawing.Graphics.FromHwnd(IntPtr.Zero).DpiY / 96, style);
+            return GetExact(fontFamily, sizeInPt * DpiScale, style);
         }
 
         /// <summary>
@@ -92,7 +114,7 @@ namespace Orts.Viewer3D.Popups
         /// size and style with the given outline size.</returns>
         public WindowTextFont GetScaled(string fontFamily, float sizeInPt, FontStyle style, int outlineSize)
         {
-            return GetExact(fontFamily, sizeInPt * System.Drawing.Graphics.FromHwnd(IntPtr.Zero).DpiY / 96, style, outlineSize);
+            return GetExact(fontFamily, sizeInPt * DpiScale, style, outlineSize);
         }
 
         /// <summary>
@@ -440,6 +462,7 @@ namespace Orts.Viewer3D.Popups
 
             CharacterGroup(char[] characters, Font mergeFont, int mergeOutlineSize, char[] mergeCharacters, Rectangle[] mergeBoxes, Vector3[] mergeAbcWidths)
             {
+#if WINDOWS
                 Font = mergeFont;
                 OutlineSize = mergeOutlineSize;
                 Characters = characters.Union(mergeCharacters).OrderBy(c => c).ToArray();
@@ -497,6 +520,43 @@ namespace Orts.Viewer3D.Popups
                 }
                 BoxesMaxRight = Boxes.Max(b => b.Right);
                 BoxesMaxBottom = Boxes.Max(b => b.Bottom);
+#else
+                Font = mergeFont;
+                OutlineSize = mergeOutlineSize;
+                Characters = characters.Union(mergeCharacters).OrderBy(c => c).ToArray();
+                Boxes = new Rectangle[Characters.Length];
+                AbcWidths = new Vector3[Characters.Length];
+
+                var mergeIndex = 0;
+                var spacing = BoxSpacing + OutlineSize;
+                var x = spacing;
+                var y = spacing;
+                var height = Font.Height + 1;
+                for (var i = 0; i < Characters.Length; i++)
+                {
+                    // Copy ABC widths from merge data or calculate ourselves.
+                    if ((mergeIndex < mergeCharacters.Length) && (mergeCharacters[mergeIndex] == Characters[i]))
+                    {
+                        AbcWidths[i] = mergeAbcWidths[mergeIndex];
+                        mergeIndex++;
+                    }
+                    else
+                    {
+                        // Skia does not expose side bearings separately, so the whole advance
+                        // is treated as the black width of the glyph.
+                        AbcWidths[i] = new Vector3(0, Font.MeasureAdvance(Characters[i]), 0);
+                    }
+                    Boxes[i] = new Rectangle(x, y, (int)(Math.Max(0, AbcWidths[i].X) + AbcWidths[i].Y + Math.Max(0, AbcWidths[i].Z) + 2 * OutlineSize), height + 2 * OutlineSize);
+                    x += Boxes[i].Width + BoxSpacing;
+                    if (x >= 256)
+                    {
+                        x = BoxSpacing;
+                        y += Boxes[i].Height + BoxSpacing;
+                    }
+                }
+                BoxesMaxRight = Boxes.Max(b => b.Right);
+                BoxesMaxBottom = Boxes.Max(b => b.Bottom);
+#endif
             }
 
             public bool ContainsCharacter(char character)
@@ -511,6 +571,7 @@ namespace Orts.Viewer3D.Popups
 
             byte[] GetBitmapData(System.Drawing.Rectangle rectangle)
             {
+#if WINDOWS
                 var bitmap = new System.Drawing.Bitmap(rectangle.Width, rectangle.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
                 var buffer = new byte[4 * rectangle.Width * rectangle.Height];
                 using (var g = System.Drawing.Graphics.FromImage(bitmap))
@@ -526,6 +587,24 @@ namespace Orts.Viewer3D.Popups
                 Marshal.Copy(bits.Scan0, buffer, 0, buffer.Length);
                 bitmap.UnlockBits(bits);
                 return buffer;
+#else
+                // GDI+ is unavailable on Android, so the glyphs are rasterised with SkiaSharp.
+                // The byte order (BGRA) matches the 32bppRgb buffer the Windows path produces.
+                var info = new SkiaSharp.SKImageInfo(rectangle.Width, rectangle.Height, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Premul);
+                using (var bitmap = new SkiaSharp.SKBitmap(info))
+                {
+                    using (var canvas = new SkiaSharp.SKCanvas(bitmap))
+                    using (var paint = Font.CreatePaint())
+                    {
+                        canvas.Clear(SkiaSharp.SKColors.Black);
+                        var baseline = -(int)paint.FontMetrics.Ascent;
+                        for (var i = 0; i < Characters.Length; i++)
+                            canvas.DrawText(Characters[i].ToString(), Boxes[i].X + OutlineSize, Boxes[i].Y + OutlineSize + baseline, paint);
+                        canvas.Flush();
+                    }
+                    return bitmap.Bytes;
+                }
+#endif
             }
 
             [CallOnThread("Loader")]
@@ -587,6 +666,7 @@ namespace Orts.Viewer3D.Popups
         }
     }
 
+#if WINDOWS
     static class NativeStructs
     {
         [DebuggerDisplay("{First} + {Second} = {Amount}")]
@@ -632,4 +712,5 @@ namespace Orts.Viewer3D.Popups
         [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern bool GetCharABCWidthsFloat(IntPtr hdc, uint firstChar, uint lastChar, out NativeStructs.AbcFloatWidth abcFloatWidths);
     }
+#endif
 }

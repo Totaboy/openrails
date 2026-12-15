@@ -16,8 +16,8 @@
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
     <!-- The Windows-only defaults from Directory.Build.props must not apply to Android. -->
-    <RuntimeIdentifier></RuntimeIdentifier>
-    <SelfContained></SelfContained>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
     <OutputPath>$(MSBuildThisFileDirectory)..\obj\android\$(MSBuildProjectName)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
     <!-- Android 5.0; MonoGame's Android backend targets this as the minimum API level. -->

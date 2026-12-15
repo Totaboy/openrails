@@ -21,7 +21,9 @@ using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+#if WINDOWS
 using LibGit2Sharp;
+#endif
 
 namespace ORTS.Settings
 {
@@ -137,7 +139,10 @@ namespace ORTS.Settings
                 {
                     // normal non test behaviour, retrieve json file from github
 
+#if WINDOWS
+                    // Cloning needs libgit2 natives, which are not available on Android.
                     Repository.Clone(githubUrl, definedContentJsonDirectoryName);
+#endif
 
                     definedContentJsonName = Path.Combine(definedContentJsonDirectoryName, "routes.json");
                 }
