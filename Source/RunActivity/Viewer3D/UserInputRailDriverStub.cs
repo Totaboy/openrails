@@ -36,6 +36,16 @@ namespace Orts.Viewer3D
         public void Update()
         {
         }
+
+        /// <summary>Opens the RailDriver panel on the hardware display; no hardware, no panel.</summary>
+        public void Activate()
+        {
+        }
+
+        /// <summary>Sends the current speed to the RailDriver display; no hardware, no display.</summary>
+        public void ShowSpeed(float speed)
+        {
+        }
     }
 }
 #endif
