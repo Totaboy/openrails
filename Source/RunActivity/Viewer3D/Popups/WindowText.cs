@@ -434,7 +434,9 @@ namespace Orts.Viewer3D.Popups
         sealed internal class CharacterGroup
         {
             const int BoxSpacing = 1;
+#if WINDOWS
             const System.Windows.Forms.TextFormatFlags Flags = System.Windows.Forms.TextFormatFlags.NoPadding | System.Windows.Forms.TextFormatFlags.NoPrefix | System.Windows.Forms.TextFormatFlags.SingleLine | System.Windows.Forms.TextFormatFlags.Top;
+#endif
 
             readonly Font Font;
             readonly int OutlineSize;

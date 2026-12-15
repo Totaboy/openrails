@@ -13,7 +13,8 @@
     <ApplicationVersion>1</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidApplication Condition="'$(TargetFramework)' == 'net8.0-android'">true</AndroidApplication>
-    <IsPublishable>False</IsPublishable>
+    <!-- Publishing is only meaningful for the Windows desktop app via the launcher; the APK must be publishable. -->
+    <IsPublishable Condition="'$(TargetFramework)' == 'net6-windows'">False</IsPublishable>
     <AssemblyTitle>Open Rails Activity Runner</AssemblyTitle>
     <Description>Open Rails Transport Simulator</Description>
     <Company>Open Rails</Company>

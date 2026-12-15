@@ -281,19 +281,19 @@ namespace Orts.Viewer3D.Processes
                                 "    {1}\n\n" +
                                 "Saved version: {2}\n" +
                                 "Current version: {3}",
-                                Application.ProductName,
+                                ApplicationInfo.ProductName,
                                 ((IncompatibleSaveException)error).SaveFile,
                                 ((IncompatibleSaveException)error).VersionOrBuild,
                                 VersionInfo.VersionOrBuild),
-                                Application.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                         else if (error is InvalidCommandLine)
                             MessageBox.Show(String.Format(
                                 "{0} was started with an invalid command-line. {1} Arguments given:\n\n{2}",
-                                Application.ProductName,
+                                ApplicationInfo.ProductName,
                                 error.Message,
                                 String.Join("\n", data.Select(d => "\u2022 " + d).ToArray())),
-                                Application.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         else if (error is Traveller.MissingTrackNodeException)
                             MessageBox.Show(String.Format("Open Rails detected a track shape index {0} which is not present in tsection.dat and cannot continue.\n\n" +
                                 "The version of standard tsection.dat may be out of date, or this route requires a custom tsection.dat.\n" +
@@ -304,8 +304,8 @@ namespace Orts.Viewer3D.Processes
                             MessageBox.Show(String.Format(
                                     "An essential file is missing and {0} cannot continue.\n\n" +
                                     "    {1}",
-                                    Application.ProductName, (error as FileNotFoundException).FileName),
-                                    Application.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    ApplicationInfo.ProductName, (error as FileNotFoundException).FileName),
+                                    ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                         else if (error is DirectoryNotFoundException)
                         {
@@ -315,8 +315,8 @@ namespace Orts.Viewer3D.Processes
                             MessageBox.Show(String.Format(
                                     "An essential folder is missing and {0} cannot continue.\n\n" +
                                     "    {1}",
-                                    Application.ProductName, fileName),
-                                    Application.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    ApplicationInfo.ProductName, fileName),
+                                    ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                         else
                         {
@@ -327,8 +327,8 @@ namespace Orts.Viewer3D.Processes
                                     "    {1}\n\n" +
                                     "This error may be due to bad data or a bug. You can help improve {0} by reporting this error in our bug tracker at http://launchpad.net/or and attaching the log file {2}.\n\n" +
                                     ">>> Click OK to report this error on the {0} bug tracker <<<",
-                                    Application.ProductName, errorSummary, logFile),
-                                    Application.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OKCancel, MessageBoxIcon.Error);
+                                    ApplicationInfo.ProductName, errorSummary, logFile),
+                                    ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageBoxButtons.OKCancel, MessageBoxIcon.Error);
                             if (openTracker == DialogResult.OK)
                                 Process.Start(new ProcessStartInfo { FileName = "https://launchpad.net/or", UseShellExecute = true });
                             // James Ross would prefer to do this:
@@ -734,7 +734,7 @@ namespace Orts.Viewer3D.Processes
                 Trace.TraceWarning("Restoring from a save made by version {1}\n"
                     + "of {0} may be incompatible with current version {2}.\n"
                     + "Please do not report any problems that may result.\n",
-                    Application.ProductName, versionOrBuild, VersionInfo.VersionOrBuild);
+                    ApplicationInfo.ProductName, versionOrBuild, VersionInfo.VersionOrBuild);
             }
             return new[] { version, build, versionOrBuild };
         }
@@ -824,7 +824,7 @@ namespace Orts.Viewer3D.Processes
                 string fileName;
                 try
                 {
-                    fileName = string.Format(settings.LoggingFilename, Application.ProductName, VersionInfo.VersionOrBuild, VersionInfo.Version, VersionInfo.Build, DateTime.Now);
+                    fileName = string.Format(settings.LoggingFilename, ApplicationInfo.ProductName, VersionInfo.VersionOrBuild, VersionInfo.Version, VersionInfo.Build, DateTime.Now);
                 }
                 catch (FormatException)
                 {
@@ -847,7 +847,7 @@ namespace Orts.Viewer3D.Processes
             // Trace.Listeners and Debug.Listeners are the same list.
             Trace.Listeners.Add(ORTraceListener);
 
-            Console.WriteLine("This is a log file for {0}. Please include this file in bug reports.", Application.ProductName);
+            Console.WriteLine("This is a log file for {0}. Please include this file in bug reports.", ApplicationInfo.ProductName);
             LogSeparator();
             if (settings.Logging)
             {
