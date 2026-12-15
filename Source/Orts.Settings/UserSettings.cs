@@ -22,6 +22,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using ORTS.Common;
+using ORTS.Common.Platform;
 
 namespace ORTS.Settings
 {
@@ -33,8 +34,15 @@ namespace ORTS.Settings
 
         static UserSettings()
         {
-            UserDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ApplicationInfo.ProductName);
-            // TODO: If using INI file, move these to application directory as well.
+            // The platform decides where per-user data belongs. On Windows this is the historic
+            // roaming application data folder; on Android it is the app's private files folder,
+            // because Environment.GetFolderPath is not dependable there.
+            var dataFolder = PlatformServices.Current.SettingsDirectory;
+            if (string.IsNullOrEmpty(dataFolder))
+                dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ApplicationInfo.ProductName);
+            if (string.IsNullOrEmpty(dataFolder))
+                dataFolder = Path.Combine(Path.GetTempPath(), ApplicationInfo.ProductName);
+            UserDataFolder = dataFolder;
             if (!Directory.Exists(UserDataFolder)) Directory.CreateDirectory(UserDataFolder);
             DeletedSaveFolder = Path.Combine(UserDataFolder, "Deleted Saves");
             SavePackFolder = Path.Combine(UserDataFolder, "Save Packs");
@@ -481,8 +489,17 @@ namespace ORTS.Settings
         public UserSettings(IEnumerable<string> options)
             : base(SettingsStore.GetSettingStore(SettingsBase.SettingsFilePath, SettingsBase.RegistryKey, null))
         {
-            CustomDefaultValues["LoggingPath"] = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            CustomDefaultValues["ScreenshotPath"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), ApplicationInfo.ProductName);
+            if (PlatformServices.Current.IsWindows)
+            {
+                CustomDefaultValues["LoggingPath"] = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                CustomDefaultValues["ScreenshotPath"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), ApplicationInfo.ProductName);
+            }
+            else
+            {
+                // Desktop folders do not exist (or are not writable) on mobile hosts.
+                CustomDefaultValues["LoggingPath"] = UserDataFolder;
+                CustomDefaultValues["ScreenshotPath"] = Path.Combine(UserDataFolder, "Screenshots");
+            }
             CustomDefaultValues["Multiplayer_User"] = Environment.UserName;
             Load(options);
             Folders = new FolderSettings(options);

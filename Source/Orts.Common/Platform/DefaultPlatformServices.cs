@@ -44,7 +44,7 @@ namespace ORTS.Common.Platform
 
         public bool IsWindows { get; }
 
-        public string SettingsDirectory { get; }
+        public string SettingsDirectory { get; protected set; }
 
         public virtual string ApplicationDirectory => ApplicationInfo.ProcessDirectory;
 

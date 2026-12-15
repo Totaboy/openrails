@@ -88,6 +88,57 @@ namespace Orts.Viewer3D.Processes
 
         Stack<GameState> States;
 
+        bool ExitSignalled;
+        bool ShutdownCompleted;
+
+        /// <summary>
+        /// Raised once when the game requests to exit. On Android the activity host uses this
+        /// to finish the game activity instead of relying on MonoGame's backgrounding behaviour.
+        /// </summary>
+        public event System.EventHandler ExitRequested;
+
+        /// <summary>
+        /// Requests the game to exit. On Windows this ends the game loop; on Android the host
+        /// activity is notified through <see cref="ExitRequested"/> so it can be finished.
+        /// </summary>
+        public new void Exit()
+        {
+            if (ExitSignalled)
+                return;
+            ExitSignalled = true;
+#if WINDOWS
+            base.Exit();
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+#else
+            // MonoGame's Android platform only moves the task to the back on Exit(), which
+            // leaves the game loop and its worker processes alive. The activity host finishes
+            // the activity instead, or falls back to backgrounding if nobody is listening.
+            var handler = ExitRequested;
+            if (handler != null)
+                handler(this, EventArgs.Empty);
+            else
+                base.Exit();
+#endif
+        }
+
+        /// <summary>
+        /// Stops the background processes owned by this game. Safe to call more than once and
+        /// after processes have already been stopped.
+        /// </summary>
+        public void Shutdown()
+        {
+            if (ShutdownCompleted)
+                return;
+            ShutdownCompleted = true;
+            WatchdogProcess.Stop();
+            RenderProcess.Stop();
+            UpdaterProcess.Stop();
+            LoaderProcess.Stop();
+            SoundProcess.Stop();
+            WebServerProcess.Stop();
+            HostProcess.Stop();
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Game"/> based on the specified <see cref="UserSettings"/>.
         /// </summary>
@@ -160,13 +211,7 @@ namespace Orts.Viewer3D.Processes
         protected override void EndRun()
         {
             base.EndRun();
-            WatchdogProcess.Stop();
-            RenderProcess.Stop();
-            UpdaterProcess.Stop();
-            LoaderProcess.Stop();
-            SoundProcess.Stop();
-            WebServerProcess.Stop();
-            HostProcess.Stop();
+            Shutdown();
         }
 
         [ThreadName("Render")]

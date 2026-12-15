@@ -52,6 +52,11 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Android" Version="2.88.8" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <!-- The Android launcher reuses the desktop menu library to scan routes, activities,
+         consists and paths. It is pure file parsing, so it is safe on Android. -->
+    <ProjectReference Include="..\Orts.Menu\Orts.Menu.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
     <!-- Include the Android resources explicitly, whether or not the SDK's default globbing
          already picked them up. -->
     <AndroidResource Remove="Android\Resources\**\*" />
