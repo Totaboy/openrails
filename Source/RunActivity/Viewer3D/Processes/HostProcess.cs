@@ -44,6 +44,7 @@ namespace Orts.Viewer3D.Processes
         public float GPUMemoryDedicated { get; private set; }
         public float GPUMemoryShared { get; private set; }
 
+#if WINDOWS
         readonly PerformanceCounterCategory CounterDotNetClrMemory = new PerformanceCounterCategory(".NET CLR Memory");
         readonly PerformanceCounterCategory CounterProcess = new PerformanceCounterCategory("Process");
         readonly PerformanceCounterCategory CounterGpuProcessMemory = new PerformanceCounterCategory("GPU Process Memory");
@@ -56,6 +57,7 @@ namespace Orts.Viewer3D.Processes
         CounterSample[] GPUMemoryCommittedSamples = new CounterSample[1];
         CounterSample[] GPUMemoryDedicatedSamples = new CounterSample[1];
         CounterSample[] GPUMemorySharedSamples = new CounterSample[1];
+#endif
 
         readonly Profiler Profiler = new Profiler("Host");
         readonly ProcessState State = new ProcessState("Host");
@@ -87,9 +89,16 @@ namespace Orts.Viewer3D.Processes
         {
             Profiler.SetThread();
 
+#if WINDOWS
             var memoryStatus = new MEMORYSTATUSEX { Size = 64 };
             GlobalMemoryStatusEx(memoryStatus);
             CPUMemoryVirtualLimit = Math.Min(memoryStatus.TotalVirtual, memoryStatus.TotalPhysical);
+#else
+            // Windows performance counters do not exist on Android; the managed heap limit is the
+            // most useful equivalent.
+            var memoryInfo = GC.GetGCMemoryInfo();
+            CPUMemoryVirtualLimit = (ulong)Math.Max(0, memoryInfo.TotalAvailableMemoryBytes);
+#endif
 
             while (true)
             {
@@ -130,6 +139,7 @@ namespace Orts.Viewer3D.Processes
             Profiler.Start();
             try
             {
+#if WINDOWS
                 var processId = Process.GetCurrentProcess().Id;
 
                 var dotNetClrMemory = GetInstanceSamples(CounterDotNetClrMemory, "Process ID", processId, "Allocated Bytes/sec");
@@ -145,6 +155,18 @@ namespace Orts.Viewer3D.Processes
                 GPUMemoryCommitted = GetSumValue(ref GPUMemoryCommittedSamples, gpuProcessMemory[0]);
                 GPUMemoryDedicated = GetSumValue(ref GPUMemoryDedicatedSamples, gpuProcessMemory[1]);
                 GPUMemoryShared = GetSumValue(ref GPUMemorySharedSamples, gpuProcessMemory[2]);
+#else
+                // Only the managed heap is observable from inside the Android runtime.
+                var managedMemory = (float)GC.GetTotalMemory(false);
+                CLRMemoryAllocatedBytesPerSec = 0;
+                CPUMemoryPrivate = managedMemory;
+                CPUMemoryWorkingSet = managedMemory;
+                CPUMemoryWorkingSetPrivate = managedMemory;
+                CPUMemoryVirtual = managedMemory;
+                GPUMemoryCommitted = 0;
+                GPUMemoryDedicated = 0;
+                GPUMemoryShared = 0;
+#endif
             }
             finally
             {
@@ -152,6 +174,7 @@ namespace Orts.Viewer3D.Processes
             }
         }
 
+#if WINDOWS
         IList<CounterSample> GetInstanceSamples(PerformanceCounterCategory category, string key, long value, params string[] counterNames)
         {
             try
@@ -212,9 +235,11 @@ namespace Orts.Viewer3D.Processes
                 counterSamples = nextCounterSamples;
             }
         }
+#endif
 
         #region Native code
 
+#if WINDOWS
         [StructLayout(LayoutKind.Sequential, Size = 64)]
         public class MEMORYSTATUSEX
         {
@@ -231,6 +256,7 @@ namespace Orts.Viewer3D.Processes
 
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX buffer);
+#endif
 
         #endregion
     }

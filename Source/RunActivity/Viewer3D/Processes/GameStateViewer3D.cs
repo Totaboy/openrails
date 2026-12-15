@@ -18,7 +18,9 @@
 // This file is the responsibility of the 3D & Environment Team. 
 
 using Orts.MultiPlayer;
+#if WINDOWS
 using Orts.Viewer3D.Debugging;
+#endif
 using System;
 
 namespace Orts.Viewer3D.Processes
