@@ -8,5 +8,11 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!--
+      Platforms built by the Open Rails projects. Override on the command line to build a
+      single platform on a machine that lacks the other platform's workload, e.g.
+      -p:OrtsTargetFrameworks=net6-windows
+    -->
+    <OrtsTargetFrameworks Condition="'$(OrtsTargetFrameworks)' == ''">net6-windows;net8.0-android</OrtsTargetFrameworks>
   </PropertyGroup>
 </Project>

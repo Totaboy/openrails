@@ -20,5 +20,7 @@
     <SelfContained></SelfContained>
     <OutputPath>$(MSBuildThisFileDirectory)..\obj\android\$(MSBuildProjectName)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <!-- Android 5.0; MonoGame's Android backend targets this as the minimum API level. -->
+    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 </Project>

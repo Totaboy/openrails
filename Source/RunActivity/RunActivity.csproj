@@ -1,11 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net6-windows</TargetFramework>
-    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>$(OrtsTargetFrameworks)</TargetFrameworks>
+    <OutputType Condition="'$(TargetFramework)' == 'net6-windows'">WinExe</OutputType>
+    <OutputType Condition="'$(TargetFramework)' == 'net8.0-android'">Exe</OutputType>
     <RootNamespace>Orts</RootNamespace>
-    <ApplicationIcon>..\ORTS.ico</ApplicationIcon>
-    <UseWindowsForms>true</UseWindowsForms>
-    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <ApplicationIcon Condition="'$(TargetFramework)' == 'net6-windows'">..\ORTS.ico</ApplicationIcon>
+    <UseWindowsForms Condition="'$(TargetFramework)' == 'net6-windows'">true</UseWindowsForms>
+    <ImportWindowsDesktopTargets Condition="'$(TargetFramework)' == 'net6-windows'">true</ImportWindowsDesktopTargets>
+    <!-- Android packaging -->
+    <ApplicationId>org.openrails.android</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidApplication Condition="'$(TargetFramework)' == 'net8.0-android'">true</AndroidApplication>
     <IsPublishable>False</IsPublishable>
     <AssemblyTitle>Open Rails Activity Runner</AssemblyTitle>
     <Description>Open Rails Transport Simulator</Description>
@@ -13,13 +20,14 @@
     <Product>Open Rails</Product>
     <Copyright>Copyright © 2009 - 2022</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
-    <DefineConstants>TRACE;WINDOWS;NEW_ACTION;WITH_NEW_SAVE;ACTIVITY_EDITOR</DefineConstants>
+    <DefineConstants Condition="'$(TargetFramework)' == 'net6-windows'">TRACE;WINDOWS;NEW_ACTION;WITH_NEW_SAVE;ACTIVITY_EDITOR</DefineConstants>
+    <DefineConstants Condition="'$(TargetFramework)' == 'net8.0-android'">TRACE;NEW_ACTION;WITH_NEW_SAVE;ACTIVITY_EDITOR</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
     <DocumentationFile>..\..\Program\RunActivity.xml</DocumentationFile>
     <NoWarn>1591</NoWarn>
   </PropertyGroup>
-  <PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net6-windows'">
     <ApplicationManifest>..\Launcher\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
@@ -33,11 +41,11 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\3rdPartyLibs\openal-soft\Win32\OpenAL32.dll">
+    <Content Include="..\3rdPartyLibs\openal-soft\Win32\OpenAL32.dll" Condition="'$(TargetFramework)' == 'net6-windows'">
       <Link>Native\X86\OpenAL32.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\3rdPartyLibs\openal-soft\Win64\OpenAL32.dll">
+    <Content Include="..\3rdPartyLibs\openal-soft\Win64\OpenAL32.dll" Condition="'$(TargetFramework)' == 'net6-windows'">
       <Link>Native\X64\OpenAL32.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -650,10 +658,11 @@
     <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.4.355802">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.1.303" />
+    <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.1.303" Condition="'$(TargetFramework)' == 'net6-windows'" />
+    <PackageReference Include="MonoGame.Framework.Android" Version="3.8.1.303" Condition="'$(TargetFramework)' == 'net8.0-android'" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
-    <PackageReference Include="RailDriver" Version="0.7.10" />
-    <PackageReference Include="System.Management" Version="7.0.0" />
+    <PackageReference Include="RailDriver" Version="0.7.10" Condition="'$(TargetFramework)' == 'net6-windows'" />
+    <PackageReference Include="System.Management" Version="7.0.0" Condition="'$(TargetFramework)' == 'net6-windows'" />
     <PackageReference Include="System.ValueTuple" Version="4.5.0" />
     <PackageReference Include="Unosquare.Swan.Lite" Version="3.1.0" />
   </ItemGroup>
@@ -670,7 +679,7 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(TargetFramework)' == 'net6-windows'">
     <Exec Command="PostBuildActions.bat" />
   </Target>
 </Project>
