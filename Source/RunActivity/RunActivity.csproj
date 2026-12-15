@@ -30,6 +30,29 @@
   <PropertyGroup Condition="'$(TargetFramework)' == 'net6-windows'">
     <ApplicationManifest>..\Launcher\app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <AndroidManifest>Android\AndroidManifest.xml</AndroidManifest>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <!-- Windows Forms based tools (map view, debug viewers, RailDriver) are desktop only. -->
+    <Compile Remove="Viewer3D\Map\**\*.cs" />
+    <Compile Remove="Viewer3D\Debugging\**\*.cs" />
+    <Compile Remove="Viewer3D\UserInputRailDriver.cs" />
+    <!-- System.Drawing is only needed for the type declarations (FontStyle); the GDI+ drawing
+         paths are replaced by SkiaSharp on Android. -->
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <PackageReference Include="SkiaSharp" Version="2.88.8" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Android" Version="2.88.8" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <!-- Include the Android resources explicitly, whether or not the SDK's default globbing
+         already picked them up. -->
+    <AndroidResource Remove="Android\Resources\**\*" />
+    <AndroidResource Include="Android\Resources\**\*.xml" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net8.0-android'">
+    <Compile Remove="Android\**\*.cs" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="GNU.Gettext, Version=1.1.5151.39896, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>

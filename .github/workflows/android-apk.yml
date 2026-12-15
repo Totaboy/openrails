@@ -14,9 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # global.json pins the .NET 8 SDK; without it the runner picks its newest SDK, where
+      # net8.0-android is already out of support.
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
 
       - uses: actions/setup-java@v4
         with:
@@ -28,18 +30,31 @@ jobs:
 
       - name: Report toolchain
         run: |
-          dotnet --info
+          dotnet --version
+          dotnet workload list
           Write-Host "ANDROID_HOME=$env:ANDROID_HOME"
 
       - name: Build Windows target (regression check)
-        run: dotnet build Source/RunActivity/RunActivity.csproj -c Debug -f net6-windows
+        run: >
+          dotnet build Source/RunActivity/RunActivity.csproj
+          -c Debug
+          -p:OrtsTargetFrameworks=net6-windows
+
+      - name: Build Android libraries
+        continue-on-error: true
+        run: >
+          dotnet build Source/Orts.Simulation/Orts.Simulation.csproj
+          -f net8.0-android
+          -c Debug
 
       - name: Publish Android APK
+        id: publish
         run: >
           dotnet publish Source/RunActivity/RunActivity.csproj
           -f net8.0-android
           -c Release
           -p:AndroidPackageFormat=apk
+          -p:CheckEolTargetFramework=false
 
       - name: Collect APK
         if: always()

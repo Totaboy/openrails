@@ -24,8 +24,11 @@ using Orts.Common;
 using Orts.Formats.Msts;
 using Orts.MultiPlayer;
 using Orts.Simulation;
+#if WINDOWS
 using Orts.Viewer3D.Debugging;
+#endif
 using ORTS.Common;
+using ORTS.Common.Platform;
 using ORTS.Settings;
 using System;
 using System.Collections.Generic;
@@ -34,7 +37,9 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+#if WINDOWS
 using System.Windows.Forms;
+#endif
 
 namespace Orts.Viewer3D.Processes
 {
@@ -96,7 +101,9 @@ namespace Orts.Viewer3D.Processes
         }
 
         static MapViewer MapForm { get { return Program.MapForm; } set { Program.MapForm = value; } }
+#if WINDOWS
         static SoundDebugForm SoundDebugForm { get { return Program.SoundDebugForm; } set { Program.SoundDebugForm = value; } }
+#endif
 
         LoadingPrimitive Loading;
         LoadingScreenPrimitive LoadingScreen;
@@ -229,11 +236,17 @@ namespace Orts.Viewer3D.Processes
                         break;
 
                     default:
-                        MessageBox.Show("To start " + Application.ProductName + ", please run 'OpenRails.exe'.\n\n"
+#if WINDOWS
+                        MessageBox.Show("To start " + ApplicationInfo.ProductName + ", please run 'OpenRails.exe'.\n\n"
                                 + "If you are attempting to debug this component, please run 'OpenRails.exe' and execute the scenario you are interested in. "
                                 + "In the log file, a line with the command-line arguments used will be listed at the top. "
                                 + "You should then configure your debug environment to execute this component with those command-line arguments.",
-                                Application.ProductName + " " + VersionInfo.VersionOrBuild);
+                                ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild);
+#else
+                        PlatformServices.Current.ShowMessage("To start " + ApplicationInfo.ProductName + ", please run the Open Rails launcher.\n\n"
+                                + "The activity runner cannot be started directly.",
+                                ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageKind.Error);
+#endif
                         Game.Exit();
                         break;
                 }
@@ -255,6 +268,7 @@ namespace Orts.Viewer3D.Processes
                     Trace.WriteLine(new FatalException(error));
                     if (settings.ShowErrorDialogs)
                     {
+#if WINDOWS
                         // If we had a load error but the inner error is one we handle here specially, unwrap it and discard the extra file information.
                         var loadError = error as FileLoadException;
                         if (loadError != null && (error.InnerException is FileNotFoundException || error.InnerException is DirectoryNotFoundException))
@@ -322,6 +336,11 @@ namespace Orts.Viewer3D.Processes
                             // but unfortunately if you need to log in (as most people might), Launchpad munges the title
                             // and leaves you with garbage. Plus, landing straight on a login page might confuse some people.
                         }
+#else
+                        // Android: there is no modal dialog on the game thread, so report the error
+                        // through the platform services (which logs it) and let the game exit.
+                        PlatformServices.Current.ShowMessage(error.ToString(), ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageKind.Error);
+#endif
                     }
                     // Make sure we quit after handling an error.
                     Game.Exit();

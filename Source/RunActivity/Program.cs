@@ -19,33 +19,43 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+#if WINDOWS
 using System.Windows.Forms;
+#endif
 using Orts.Common;
 using Orts.Simulation;
 using Orts.Viewer3D;
+#if WINDOWS
 using Orts.Viewer3D.Debugging;
+#endif
 using Orts.Viewer3D.Processes;
 using ORTS.Common;
+using ORTS.Common.Platform;
 using ORTS.Settings;
 
 namespace Orts
 {
+#if WINDOWS
     static class NativeMethods
     {
         [DllImport("kernel32.dll", CallingConvention = CallingConvention.StdCall)]
         internal static extern bool SetDllDirectory(string pathName);
     }
+#endif
 
     static class Program
     {
         public static Simulator Simulator;
         public static Viewer Viewer;
+#if WINDOWS
         public static MapViewer MapForm;
         public static SoundDebugForm SoundDebugForm;
+#endif
         public static ORTraceListener ORTraceListener;
         public static string logFileName = "";          // contains path to file
         public static string EvaluationFilename = "";   // contains path to file
 
+#if WINDOWS
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
@@ -53,6 +63,7 @@ namespace Orts
         static void Main(string[] args)
         {
             var options = args.Where(a => a.StartsWith("-") || a.StartsWith("/")).Select(a => a.Substring(1));
+            PlatformServices.Current = new Orts.Platform.WindowsPlatformServices();
             var settings = new UserSettings(options);
 
             //enables loading of dll for specific architecture(32 or 64bit) from distinct folders, useful when both versions require same name (as for OpenAL32.dll)
@@ -67,5 +78,6 @@ namespace Orts
             game.PushState(new GameStateRunActivity(args));
             game.Run();
         }
+#endif
     }
 }

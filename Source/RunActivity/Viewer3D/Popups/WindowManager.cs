@@ -33,6 +33,9 @@ namespace Orts.Viewer3D.Popups
 {
     public class WindowManager : RenderPrimitive
 	{
+		/// <summary>Thickness of the popup scrollbars, matching the 16 px scrollbar sprite.</summary>
+		public const int ScrollBarThickness = 16;
+
 		public static Texture2D WhiteTexture;
 		public static Texture2D ScrollbarTexture;
 		public static Texture2D LabelShadowTexture;

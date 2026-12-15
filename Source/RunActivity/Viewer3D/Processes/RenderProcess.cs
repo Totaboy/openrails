@@ -19,11 +19,15 @@
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Orts.Platform;
 using Orts.Processes;
 using ORTS.Common;
+using ORTS.Common.Platform;
 using System;
 using System.Diagnostics;
+#if WINDOWS
 using System.Windows.Forms;
+#endif
 using static ORTS.Settings.UserSettings;
 
 namespace Orts.Viewer3D.Processes
@@ -41,7 +45,9 @@ namespace Orts.Viewer3D.Processes
         public Profiler Profiler { get; private set; }
 
         readonly Game Game;
+#if WINDOWS
         readonly Form GameForm;
+#endif
         readonly Point GameWindowSize;
         readonly WatchdogToken WatchdogToken;
 
@@ -51,7 +57,7 @@ namespace Orts.Viewer3D.Processes
         RenderFrame NextFrame;      // we prepare the next frame in the background while the current one is rendering,
 
         public bool IsMouseVisible { get; set; }  // handles cross thread issues by signalling RenderProcess of a change
-        public Cursor ActualCursor = Cursors.Default;
+        public PointerShape ActualCursor = PointerShape.Default;
 
         // Diagnostic information
         public SmoothedData FrameRate { get; private set; }
@@ -71,7 +77,9 @@ namespace Orts.Viewer3D.Processes
         internal RenderProcess(Game game)
         {
             Game = game;
+#if WINDOWS
             GameForm = (Form)Control.FromHandle(Game.Window.Handle);
+#endif
 
             WatchdogToken = new WatchdogToken(System.Threading.Thread.CurrentThread);
 
@@ -148,9 +156,15 @@ namespace Orts.Viewer3D.Processes
             isFullScreen = pp.IsFullScreen;
             if (pp.IsFullScreen)
             {
+#if WINDOWS
                 var screen = Screen.FromControl(GameForm);
                 pp.BackBufferWidth = screen.Bounds.Width;
                 pp.BackBufferHeight = screen.Bounds.Height;
+#else
+                var metrics = PlatformServices.Current.ScreenMetrics;
+                pp.BackBufferWidth = metrics.Width;
+                pp.BackBufferHeight = metrics.Height;
+#endif
             }
             else
             {
@@ -266,10 +280,12 @@ namespace Orts.Viewer3D.Processes
 
             // Restrict `ActualCursor` to the main window so that it won't affect other popup
             // windows, such as the Dispatch window. This prevents cursor flickering.
+#if WINDOWS
             if (GameForm.Focused == true)
             {
                 GameForm.Cursor = ActualCursor;
             }
+#endif
 
             if (ToggleFullScreenRequested)
             {

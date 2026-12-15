@@ -19,6 +19,7 @@
 
 using Orts.Common;
 using ORTS.Common;
+using ORTS.Common.Platform;
 using ORTS.Settings;
 using System;
 using System.Collections.Generic;
@@ -26,7 +27,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
-using System.Windows.Forms;
 
 namespace Orts.Viewer3D.Processes
 {
@@ -242,7 +242,7 @@ namespace Orts.Viewer3D.Processes
             Exit();
             // Show the user that it's all gone horribly wrong.
             if (Settings.ShowErrorDialogs)
-                System.Windows.Forms.MessageBox.Show(error.ToString(), Application.ProductName + " " + VersionInfo.VersionOrBuild);
+                PlatformServices.Current.ShowMessage(error.ToString(), ApplicationInfo.ProductName + " " + VersionInfo.VersionOrBuild, MessageKind.Error);
         }
     }
 }

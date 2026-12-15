@@ -22,14 +22,19 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+#if WINDOWS
 using System.Management;
+#endif
 using System.Threading;
+#if WINDOWS
 using System.Windows.Forms;
+#endif
 using GNU.Gettext;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Orts.Common;
+using Orts.Platform;
 using Orts.Formats.Msts;
 using Orts.MultiPlayer;
 using Orts.Simulation;
@@ -189,7 +194,7 @@ namespace Orts.Viewer3D
 
         bool ForceMouseVisible;
         double MouseVisibleTillRealTime;
-        public Cursor ActualCursor = Cursors.Default;
+        public PointerShape ActualCursor = PointerShape.Default;
         public static Viewport DefaultViewport;
 
         ICabViewMouseControlRenderer MouseChangingControl;
@@ -763,9 +768,11 @@ namespace Orts.Viewer3D
                 // Note that we might find multiple adapters with the same
                 // description; however, the chance of such adapters not having
                 // the same amount of video memory is very slim.
+#if WINDOWS
                 foreach (ManagementObject videoController in new ManagementClass("Win32_VideoController").GetInstances())
                     if (((string)videoController["Description"] == adapterDescription) && (videoController["AdapterRAM"] != null))
                         adapterMemory = (uint)videoController["AdapterRAM"];
+#endif
             }
             catch (Exception error)
             {
@@ -1525,14 +1532,14 @@ namespace Orts.Viewer3D
                 }
                 else
                 {
-                    ActualCursor = Cursors.Default;
+                    ActualCursor = PointerShape.Default;
                 }
             }
 
             if (MousePickedControl != null & MousePickedControl != OldMousePickedControl)
                 Simulator.Confirmer.Message(ConfirmLevel.None, String.IsNullOrEmpty(MousePickedControl.ControlLabel) ? MousePickedControl.GetControlName() : MousePickedControl.ControlLabel);
 
-            ActualCursor = RenderProcess.ActualCursor = MousePickedControl != null ? Cursors.Hand : Cursors.Default;
+            ActualCursor = RenderProcess.ActualCursor = MousePickedControl != null ? PointerShape.Hand : PointerShape.Default;
 
             if (UserInput.IsMouseWheelChanged)
                 MousePickedControl?.HandleUserInput();
@@ -1840,7 +1847,7 @@ namespace Orts.Viewer3D
                 Visibility = VisibilityState.ScreenshotPending;  // Next state else this path would be taken more than once.
                 if (!Directory.Exists(Settings.ScreenshotPath))
                     Directory.CreateDirectory(Settings.ScreenshotPath);
-                var fileName = Path.Combine(Settings.ScreenshotPath, System.Windows.Forms.Application.ProductName + " " + DateTime.Now.ToString("yyyy-MM-dd hh-mm-ss")) + ".png";
+                var fileName = Path.Combine(Settings.ScreenshotPath, ApplicationInfo.ProductName + " " + DateTime.Now.ToString("yyyy-MM-dd hh-mm-ss")) + ".png";
                 SaveScreenshotToFile(Game.GraphicsDevice, fileName, false);
                 SaveScreenshot = false; // cancel trigger
             }
