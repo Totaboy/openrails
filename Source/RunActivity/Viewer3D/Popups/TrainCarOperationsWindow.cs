@@ -312,7 +312,7 @@ namespace Orts.Viewer3D.Popups
                 IsFullScreen = Owner.Viewer.RenderProcess.isFullScreen;
 
                 // Validates rows with windows DPI settings
-                var dpiScale = System.Drawing.Graphics.FromHwnd(IntPtr.Zero).DpiY / 96;
+                var dpiScale = WindowTextManager.DpiScale;
                 var separatorSize = ControlLayout.SeparatorSize;
 
                 DesiredHeight = FontToBold ? (Owner.TextFontDefaultBold.Height * (RowsCount + 1)) + (separatorSize * (SeparatorCount + 3))

@@ -1291,6 +1291,8 @@ namespace Orts.Viewer3D
             }
             if (UserInput.IsPressed(UserCommand.DebugSoundForm)) { SoundDebugFormEnabled = !SoundDebugFormEnabled; return; }
 
+#if WINDOWS
+            // Seeing the switch picked in the map window is a desktop only feature.
             if (UserInput.IsPressed(UserCommand.CameraJumpSeeSwitch))
             {
                 if (Program.MapForm != null && Program.MapForm.Enabled && (Program.MapForm.switchPickedItem != null || Program.MapForm.signalPickedItem != null))
@@ -1315,6 +1317,7 @@ namespace Orts.Viewer3D
                     FreeRoamCamera.Activate();
                 }
             }
+#endif
 
             // Turntable commands
             if (Simulator.MovingTables != null)
@@ -1425,6 +1428,7 @@ namespace Orts.Viewer3D
             //    }
             //}
 
+#if WINDOWS
             // Map window: jump to the selected train in-game
             if (Program.MapForm != null && Program.MapForm.ClickedTrain == true)
             {
@@ -1439,6 +1443,7 @@ namespace Orts.Viewer3D
                     CameraActivate();
                 }
             }
+#endif
 
             //in TrainSwitcher, when one clicks a train, Viewer will jump to see that train
             if (Simulator.TrainSwitcher.ClickedTrainFromList == true)

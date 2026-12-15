@@ -50,12 +50,14 @@ namespace Orts.Viewer3D.Processes
                 Game.IsFixedTimeStep = false;
                 Game.InactiveSleepTime = TimeSpan.Zero;
 
+#if WINDOWS
                 // We must create these forms on the main thread (Render) or they won't pump events correctly.
                 Program.MapForm = new MapViewer(Viewer.Simulator, Viewer);
                 Program.MapForm.Hide();
 
                 Program.SoundDebugForm = new SoundDebugForm(Viewer);
                 Program.SoundDebugForm.Hide();
+#endif
                 Viewer.SoundDebugFormEnabled = false;
 
                 FirstFrame = false;

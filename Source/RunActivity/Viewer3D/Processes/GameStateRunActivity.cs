@@ -100,8 +100,8 @@ namespace Orts.Viewer3D.Processes
             public string acttype;
         }
 
-        static MapViewer MapForm { get { return Program.MapForm; } set { Program.MapForm = value; } }
 #if WINDOWS
+        static MapViewer MapForm { get { return Program.MapForm; } set { Program.MapForm = value; } }
         static SoundDebugForm SoundDebugForm { get { return Program.SoundDebugForm; } set { Program.SoundDebugForm = value; } }
 #endif
 

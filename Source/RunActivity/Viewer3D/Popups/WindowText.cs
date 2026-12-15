@@ -46,9 +46,10 @@ namespace Orts.Viewer3D.Popups
 
         /// <summary>
         /// Ratio between logical points and device pixels. The desktop path asks GDI+ for the
-        /// device DPI; Android reports it as the display density.
+        /// device DPI; Android reports it as the display density. Code outside the text manager
+        /// uses this instead of calling GDI+ directly, which does not exist on Android.
         /// </summary>
-        static float DpiScale
+        public static float DpiScale
         {
             get
             {
