@@ -22,7 +22,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+#if WINDOWS
 using System.Runtime.Serialization.Formatters.Binary;
+#endif
 
 namespace Orts.Common
 {
@@ -132,6 +134,7 @@ namespace Orts.Common
         /// </summary>
         /// <param name="filePath"></param>
         public void SaveLog( string filePath ) {
+#if WINDOWS
             Stream stream = null;
             try {
                 stream = new FileStream( filePath, FileMode.Create );
@@ -149,6 +152,11 @@ namespace Orts.Common
                     Trace.WriteLine("\nList of commands to replay saved");
                 }
             }
+#else
+            // BinaryFormatter is not available on Android, so recording a command log is a
+            // desktop only feature. Driving is unaffected.
+            Trace.TraceWarning( "Saving command logs is not supported on this platform: " + filePath );
+#endif
         }
 
         /// <summary>
@@ -156,6 +164,7 @@ namespace Orts.Common
         /// </summary>
         /// <param name="fullFilePath"></param>
         public void LoadLog( string filePath ) {
+#if WINDOWS
             Stream stream = null;
             try {
                 stream = new FileStream( filePath, FileMode.Open );
@@ -167,6 +176,10 @@ namespace Orts.Common
             } finally {
                 if( stream != null ) { stream.Close(); }
             }
+#else
+            // See SaveLog: replaying a recorded command log is desktop only for now.
+            Trace.TraceWarning( "Loading command logs is not supported on this platform: " + filePath );
+#endif
         }
 
         public static void ReportReplayCommands( List<ICommand> list ) {
