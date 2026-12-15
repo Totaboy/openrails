@@ -23,6 +23,21 @@
 
 ////////////////////    G L O B A L   V A L U E S    ///////////////////////////
 
+#if OPENGL
+// OpenGL ES profile (Android): MonoGame translates shader model 3 bytecode to GLSL
+// with MojoShader, so compile for SM3 and map the SM4 position semantic.
+#define SV_POSITION POSITION
+#define ORTS_VS_SM91 vs_3_0
+#define ORTS_VS_SM93 vs_3_0
+#define ORTS_PS_SM91 ps_3_0
+#define ORTS_PS_SM93 ps_3_0
+#else
+#define ORTS_VS_SM91 vs_4_0_level_9_1
+#define ORTS_VS_SM93 vs_4_0_level_9_3
+#define ORTS_PS_SM91 ps_4_0_level_9_1
+#define ORTS_PS_SM93 ps_4_0_level_9_3
+#endif
+
 float    NightColorModifier;  // Modifier for nighttime lighting.
 bool     LightOn;       // Dashboard light is on
 float4   Light1Pos;     // Dashboard Light 1 cone position
@@ -88,6 +103,6 @@ float4 PSCabShader(PIXEL_INPUT In) : COLOR0
 
 technique CabShader {
 	pass Pass_0 {
-		PixelShader = compile ps_4_0_level_9_1 PSCabShader();
+		PixelShader = compile ORTS_PS_SM91 PSCabShader();
 	}
 }

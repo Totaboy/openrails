@@ -23,6 +23,21 @@
 
 ////////////////////    G L O B A L   V A L U E S    ///////////////////////////
 
+#if OPENGL
+// OpenGL ES profile (Android): MonoGame translates shader model 3 bytecode to GLSL
+// with MojoShader, so compile for SM3 and map the SM4 position semantic.
+#define SV_POSITION POSITION
+#define ORTS_VS_SM91 vs_3_0
+#define ORTS_VS_SM93 vs_3_0
+#define ORTS_PS_SM91 ps_3_0
+#define ORTS_PS_SM93 ps_3_0
+#else
+#define ORTS_VS_SM91 vs_4_0_level_9_1
+#define ORTS_VS_SM93 vs_4_0_level_9_3
+#define ORTS_PS_SM91 ps_4_0_level_9_1
+#define ORTS_PS_SM93 ps_4_0_level_9_3
+#endif
+
 float4x4 World;         // model -> world
 float4x4 View;          // world -> view
 float4x4 Projection;    // view -> projection
@@ -639,119 +654,119 @@ float4 PSSignalLight(in VERTEX_OUTPUT In) : COLOR0
 
 technique ImageLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSGeneral9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSImage9_1();
+		VertexShader = compile ORTS_VS_SM91 VSGeneral9_1();
+		PixelShader = compile ORTS_PS_SM91 PSImage9_1();
 	}
 }
 
 technique ImageLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSGeneral9_3();
-		PixelShader = compile ps_4_0_level_9_3 PSImage9_3();
+		VertexShader = compile ORTS_VS_SM93 VSGeneral9_3();
+		PixelShader = compile ORTS_PS_SM93 PSImage9_3();
 	}
 }
 
 technique TransferLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSTransfer9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSImage9_1();
+		VertexShader = compile ORTS_VS_SM91 VSTransfer9_1();
+		PixelShader = compile ORTS_PS_SM91 PSImage9_1();
 	}
 }
 
 technique TransferLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSTransfer3();
-		PixelShader = compile ps_4_0_level_9_3 PSImage9_3Clamp();
+		VertexShader = compile ORTS_VS_SM93 VSTransfer3();
+		PixelShader = compile ORTS_PS_SM93 PSImage9_3Clamp();
 	}
 }
 
 technique Forest {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSForest();
-		PixelShader = compile ps_4_0_level_9_1 PSVegetation();
+		VertexShader = compile ORTS_VS_SM91 VSForest();
+		PixelShader = compile ORTS_PS_SM91 PSVegetation();
 	}
 }
 
 technique VegetationLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSGeneral9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSVegetation();
+		VertexShader = compile ORTS_VS_SM91 VSGeneral9_1();
+		PixelShader = compile ORTS_PS_SM91 PSVegetation();
 	}
 }
 
 technique VegetationLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSGeneral9_3();
-		PixelShader = compile ps_4_0_level_9_3 PSVegetation();
+		VertexShader = compile ORTS_VS_SM93 VSGeneral9_3();
+		PixelShader = compile ORTS_PS_SM93 PSVegetation();
 	}
 }
 
 technique TerrainLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSTerrain9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSTerrain9_1();
+		VertexShader = compile ORTS_VS_SM91 VSTerrain9_1();
+		PixelShader = compile ORTS_PS_SM91 PSTerrain9_1();
 	}
 }
 
 technique TerrainLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSTerrain9_3();
-		PixelShader = compile ps_4_0_level_9_3 PSTerrain9_3();
+		VertexShader = compile ORTS_VS_SM93 VSTerrain9_3();
+		PixelShader = compile ORTS_PS_SM93 PSTerrain9_3();
 	}
 }
 
 technique DarkShadeLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSGeneral9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSDarkShade();
+		VertexShader = compile ORTS_VS_SM91 VSGeneral9_1();
+		PixelShader = compile ORTS_PS_SM91 PSDarkShade();
 	}
 }
 
 technique DarkShadeLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSGeneral9_3();
-		PixelShader = compile ps_4_0_level_9_3 PSDarkShade();
+		VertexShader = compile ORTS_VS_SM93 VSGeneral9_3();
+		PixelShader = compile ORTS_PS_SM93 PSDarkShade();
 	}
 }
 
 technique HalfBrightLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSGeneral9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSHalfBright();
+		VertexShader = compile ORTS_VS_SM91 VSGeneral9_1();
+		PixelShader = compile ORTS_PS_SM91 PSHalfBright();
 	}
 }
 
 technique HalfBrightLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSGeneral9_3();
-		PixelShader = compile ps_4_0_level_9_3 PSHalfBright();
+		VertexShader = compile ORTS_VS_SM93 VSGeneral9_3();
+		PixelShader = compile ORTS_PS_SM93 PSHalfBright();
 	}
 }
 
 technique FullBrightLevel9_1 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSGeneral9_1();
-		PixelShader = compile ps_4_0_level_9_1 PSFullBright();
+		VertexShader = compile ORTS_VS_SM91 VSGeneral9_1();
+		PixelShader = compile ORTS_PS_SM91 PSFullBright();
 	}
 }
 
 technique FullBrightLevel9_3 {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_3 VSGeneral9_3();
-		PixelShader = compile ps_4_0_level_9_3 PSFullBright();
+		VertexShader = compile ORTS_VS_SM93 VSGeneral9_3();
+		PixelShader = compile ORTS_PS_SM93 PSFullBright();
 	}
 }
 
 technique SignalLight {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSSignalLight();
-		PixelShader = compile ps_4_0_level_9_1 PSSignalLight();
+		VertexShader = compile ORTS_VS_SM91 VSSignalLight();
+		PixelShader = compile ORTS_PS_SM91 PSSignalLight();
 	}
 }
 
 technique SignalLightGlow {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSSignalLightGlow();
-		PixelShader = compile ps_4_0_level_9_1 PSSignalLight();
+		VertexShader = compile ORTS_VS_SM91 VSSignalLightGlow();
+		PixelShader = compile ORTS_PS_SM91 PSSignalLight();
 	}
 }

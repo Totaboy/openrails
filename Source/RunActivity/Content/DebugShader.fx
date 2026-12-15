@@ -23,6 +23,21 @@
 
 ////////////////////    G L O B A L   V A L U E S    ///////////////////////////
 
+#if OPENGL
+// OpenGL ES profile (Android): MonoGame translates shader model 3 bytecode to GLSL
+// with MojoShader, so compile for SM3 and map the SM4 position semantic.
+#define SV_POSITION POSITION
+#define ORTS_VS_SM91 vs_3_0
+#define ORTS_VS_SM93 vs_3_0
+#define ORTS_PS_SM91 ps_3_0
+#define ORTS_PS_SM93 ps_3_0
+#else
+#define ORTS_VS_SM91 vs_4_0_level_9_1
+#define ORTS_VS_SM93 vs_4_0_level_9_3
+#define ORTS_PS_SM91 ps_4_0_level_9_1
+#define ORTS_PS_SM93 ps_4_0_level_9_3
+#endif
+
 float4x4 WorldViewProjection;  // model -> world -> view -> projection
 
 float2 ScreenSize;
@@ -97,14 +112,14 @@ float4 PSNormal(in VERTEX_OUTPUT In) : COLOR0
 
 technique Graph {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSGraph();
-		PixelShader = compile ps_4_0_level_9_1 PSGraph();
+		VertexShader = compile ORTS_VS_SM91 VSGraph();
+		PixelShader = compile ORTS_PS_SM91 PSGraph();
 	}
 }
 
 technique Normal {
 	pass Pass_0 {
-		VertexShader = compile vs_4_0_level_9_1 VSNormal();
-		PixelShader = compile ps_4_0_level_9_1 PSNormal();
+		VertexShader = compile ORTS_VS_SM91 VSNormal();
+		PixelShader = compile ORTS_PS_SM91 PSNormal();
 	}
 }

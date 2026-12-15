@@ -20,6 +20,23 @@ jobs:
         with:
           global-json-file: global.json
 
+      # MonoGame effects are compiled for the platform's shader model. The desktop build
+      # uses DirectX 11 (see PostBuildActions.bat); MonoGame on Android renders through
+      # OpenGL ES, so the same .fx sources are compiled again with the OpenGL profile. The
+      # output folder is picked up by the AndroidAsset items in RunActivity.csproj.
+      - name: Compile shaders for OpenGL ES
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          $out = "Source/RunActivity/AndroidContent/Content"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Get-ChildItem "Source/RunActivity/Content/*.fx" | ForEach-Object {
+            $mgfx = Join-Path $out ($_.BaseName + ".mgfx")
+            Write-Host "Compiling $($_.Name) -> $mgfx"
+            dotnet tool run mgfxc $_.FullName $mgfx /Profile:OpenGL
+            if ($LASTEXITCODE -ne 0) { throw "mgfxc failed for $($_.Name)" }
+          }
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,23 +56,6 @@ jobs:
           dotnet build Source/RunActivity/RunActivity.csproj
           -c Debug
           -p:OrtsTargetFrameworks=net6-windows
-
-      # MonoGame effects are compiled for the platform's shader model. The desktop build
-      # uses DirectX 11 (see PostBuildActions.bat); MonoGame on Android renders through
-      # OpenGL ES, so the same .fx sources are compiled again with the OpenGL profile. The
-      # output folder is picked up by the AndroidAsset items in RunActivity.csproj.
-      - name: Compile shaders for OpenGL ES
-        shell: pwsh
-        run: |
-          dotnet tool restore
-          $out = "Source/RunActivity/AndroidContent/Content"
-          New-Item -ItemType Directory -Force -Path $out | Out-Null
-          Get-ChildItem "Source/RunActivity/Content/*.fx" | ForEach-Object {
-            $mgfx = Join-Path $out ($_.BaseName + ".mgfx")
-            Write-Host "Compiling $($_.Name) -> $mgfx"
-            dotnet tool run mgfxc $_.FullName $mgfx /Profile:OpenGL
-            if ($LASTEXITCODE -ne 0) { throw "mgfxc failed for $($_.Name)" }
-          }
 
       - name: Publish Android APK
         id: publish
