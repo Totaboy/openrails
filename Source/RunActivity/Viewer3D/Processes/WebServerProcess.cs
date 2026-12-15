@@ -22,6 +22,7 @@ using EmbedIO.Net;
 using System.Threading;
 using Orts.Viewer3D.WebServices;
 using ORTS.Common;
+using ORTS.Common.Platform;
 using Orts.Processes;
 using System.IO;
 using CancellationTokenSource = System.Threading.CancellationTokenSource;
@@ -93,7 +94,7 @@ namespace Orts.Viewer3D.Processes
 
         private string myWebContentPath()
         {
-            string exePath = ApplicationInfo.ProcessDirectory;
+            string exePath = PlatformServices.Current.ApplicationDirectory;
             if (!System.Diagnostics.Debugger.IsAttached)
             {
                 // no debugger attached, not developing

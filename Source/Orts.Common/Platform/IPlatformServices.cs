@@ -76,6 +76,14 @@ namespace ORTS.Common.Platform
         string SettingsDirectory { get; }
 
         /// <summary>
+        /// Directory that contains the application's bundled <c>Content</c> folder (shaders,
+        /// textures and web assets). On desktop this is the folder of the executable; on
+        /// Android it is the app's private files directory, filled from the APK assets on
+        /// startup.
+        /// </summary>
+        string ApplicationDirectory { get; }
+
+        /// <summary>
         /// Root directory of the MSTS / Open Rails content installation (the folder that
         /// contains <c>ROUTES</c>, <c>TRAINS</c>, <c>GLOBAL</c>, ...). May be <c>null</c> when
         /// no content root has been configured yet.

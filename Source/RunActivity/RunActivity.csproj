@@ -57,6 +57,15 @@
     <AndroidResource Remove="Android\Resources\**\*" />
     <AndroidResource Include="Android\Resources\**\*.xml" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <!-- Bundled content packed as APK assets under assets/Content. The FX sources are not
+         assets: they are compiled to .mgfx (OpenGL profile) before the Android build and
+         picked up from AndroidContent below. The SVG folder holds the editable sources of
+         some textures, not runtime data. -->
+    <AndroidAsset Include="Content\**\*" Exclude="Content\**\*.fx;Content\**\*.mgfx;Content\SVG Source Images\**" Link="Assets\Content\%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="Viewer3D\WebServices\Web\**\*" Link="Assets\Content\Web\%(RecursiveDir)%(Filename)%(Extension)" />
+    <AndroidAsset Include="AndroidContent\Content\*.mgfx" Link="Assets\Content\%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != 'net8.0-android'">
     <Compile Remove="Android\**\*.cs" />
   </ItemGroup>

@@ -46,6 +46,8 @@ namespace ORTS.Common.Platform
 
         public string SettingsDirectory { get; }
 
+        public virtual string ApplicationDirectory => ApplicationInfo.ProcessDirectory;
+
         public string ContentRoot
         {
             get => contentRoot;

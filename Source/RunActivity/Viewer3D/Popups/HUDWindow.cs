@@ -422,6 +422,9 @@ namespace Orts.Viewer3D.Popups
 
             TableSetLabelValueColumns(table, 0, 2);
             TableAddLabelValue(table, Viewer.Catalog.GetString("Version"), VersionInfo.VersionOrBuild);
+#if !WINDOWS
+            TableAddLabelValue(table, Viewer.Catalog.GetString("Platform"), "Android (unofficial port)");
+#endif
 
             // Client and server may have a time difference.
             if (Orts.MultiPlayer.MPManager.IsClient())

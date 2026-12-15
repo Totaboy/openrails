@@ -46,6 +46,10 @@ namespace Orts.Droid
 
             PlatformServices.Current = new AndroidPlatformServices(this);
 
+            // Copy the bundled Content (shaders, textures, web assets) out of the APK so the
+            // existing file based loaders find it under the application directory.
+            AndroidAssets.ExtractContent(this);
+
             var arguments = new string[0];
             var settings = new UserSettings(arguments);
 

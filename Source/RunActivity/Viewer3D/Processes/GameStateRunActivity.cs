@@ -858,6 +858,10 @@ namespace Orts.Viewer3D.Processes
                 if (logFileName.Length > 0)
                     Console.WriteLine("Logfile    = {0}", logFileName);
                 Console.WriteLine("Executable = {0}", Path.GetFileName(ApplicationInfo.ProcessFile));
+#if !WINDOWS
+                // Make it obvious that this build does not come from the upstream project.
+                Console.WriteLine("Platform   = Android (unofficial port)");
+#endif
                 foreach (var arg in args)
                     Console.WriteLine("Argument   = {0}", arg);
 

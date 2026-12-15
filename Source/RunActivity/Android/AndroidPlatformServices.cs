@@ -41,6 +41,12 @@ namespace Orts.Droid
                 ContentRoot = Path.Combine(external, "OpenRails");
         }
 
+        /// <summary>
+        /// The APK assets are extracted to the private files directory on startup (see
+        /// <see cref="AndroidAssets"/>), so the bundled Content folder lives below it.
+        /// </summary>
+        public override string ApplicationDirectory => context.FilesDir?.AbsolutePath ?? base.ApplicationDirectory;
+
         public override ScreenMetrics ScreenMetrics
         {
             get
