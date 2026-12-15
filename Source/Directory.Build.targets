@@ -17,6 +17,12 @@
   <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
     <!-- The Windows-only defaults from Directory.Build.props must not apply to Android. -->
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <!--
+      Directory.Build.props sets RuntimeIdentifier=win-x64, from which the SDK infers
+      PlatformTarget=x64 before this file is evaluated. Keep the two in agreement or the
+      RuntimeIdentifier/PlatformTarget compatibility check fails with NETSDK1032.
+    -->
+    <PlatformTarget>ARM64</PlatformTarget>
     <SelfContained>true</SelfContained>
     <OutputPath>$(MSBuildThisFileDirectory)..\obj\android\$(MSBuildProjectName)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
