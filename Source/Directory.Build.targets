@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Open Rails Android port.
+
+    Directory.Build.props sets RuntimeIdentifier/SelfContained/OutputPath globally, but it is
+    evaluated before the project file, so $(TargetFramework) is not yet available there. This
+    file is evaluated last, which lets us undo the Windows-only defaults for the Android target
+    framework without touching the Windows build.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-android'">
+    <RuntimeIdentifier></RuntimeIdentifier>
+    <SelfContained></SelfContained>
+    <OutputPath>$(MSBuildThisFileDirectory)..\obj\android\$(MSBuildProjectName)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+</Project>
