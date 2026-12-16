@@ -535,7 +535,7 @@ namespace Orts.Simulation
                     {
                         string loadDataFolder = OrtsPath.Combine(Simulator.BasePath, "trains", "trainset", loadDataEntry.FolderName);
                         string loadFilePath = OrtsPath.Combine(loadDataFolder, loadDataEntry.FileName + ".load-or");
-                        if (!File.Exists(loadFilePath))
+                        if (!OrtsPath.FileExists(loadFilePath))
                         {
                             Trace.TraceWarning($"Ignored missing load {loadFilePath}");
                             continue;

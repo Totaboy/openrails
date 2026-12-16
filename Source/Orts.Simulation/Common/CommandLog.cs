@@ -26,6 +26,7 @@ using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 #endif
 
+using ORTS.Common;
 namespace Orts.Common
 {
     /// <summary>
@@ -167,7 +168,7 @@ namespace Orts.Common
 #if WINDOWS
             Stream stream = null;
             try {
-                stream = new FileStream( filePath, FileMode.Open );
+                stream = new FileStream( OrtsPath.Resolve(filePath), FileMode.Open );
                 BinaryFormatter formatter = new BinaryFormatter();
                 CommandList = (List<ICommand>)formatter.Deserialize( stream );
             } catch( IOException ) {

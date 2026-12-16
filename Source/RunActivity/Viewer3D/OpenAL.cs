@@ -25,6 +25,7 @@ using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
 
+using ORTS.Common;
 namespace Orts.Viewer3D
 {
     /// <summary>
@@ -684,7 +685,7 @@ namespace Orts.Viewer3D
         /// <returns>True if success</returns>
         private bool ParseWAV(string n)
         {
-            pFile = File.Open(n, FileMode.Open, FileAccess.Read, FileShare.Read);
+            pFile = File.Open(OrtsPath.Resolve(n), FileMode.Open, FileAccess.Read, FileShare.Read);
             if (pFile == null)
                 return false;
 

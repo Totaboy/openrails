@@ -51,7 +51,7 @@ namespace ORTS.Menu
             {
                 Name = catalog.GetString("+ Explore in Activity Mode +");
             }
-            else if (File.Exists(filePath))
+            else if (OrtsPath.FileExists(filePath))
             {
                 var showInList = true;
                 try
@@ -110,9 +110,9 @@ namespace ORTS.Menu
                 activities.Add(new DefaultExploreActivity());
                 activities.Add(new ExploreThroughActivity());
                 var directory = System.IO.Path.Combine(route.Path, "ACTIVITIES");
-                if (Directory.Exists(directory))
+                if (OrtsPath.DirectoryExists(directory))
                 {
-                    foreach (var activityFile in Directory.GetFiles(directory, "*.act"))
+                    foreach (var activityFile in OrtsPath.GetFiles(directory, "*.act"))
                     {
                         try
                         {

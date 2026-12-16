@@ -19,6 +19,7 @@ using ORTS.Settings;
 using System.Collections.Generic;
 using System.IO;
 
+using ORTS.Common;
 namespace ORTS.Menu
 {
     public class Folder
@@ -42,11 +43,11 @@ namespace ORTS.Menu
             var folderDataFile = System.IO.Path.Combine(UserSettings.UserDataFolder, "folder.dat");
             var folders = new List<Folder>();
 
-            if (settings.Folders.Folders.Count == 0 && File.Exists(folderDataFile))
+            if (settings.Folders.Folders.Count == 0 && OrtsPath.FileExists(folderDataFile))
             {
                 try
                 {
-                    using (var inf = new BinaryReader(File.Open(folderDataFile, FileMode.Open)))
+                    using (var inf = new BinaryReader(File.Open(OrtsPath.Resolve(folderDataFile), FileMode.Open)))
                     {
                         var count = inf.ReadInt32();
                         for (var i = 0; i < count; ++i)

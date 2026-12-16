@@ -350,18 +350,18 @@ namespace Orts.Viewer3D
             List<string> profileNames = new List<string>();
             trpFiles = new List<TRPFile>();
 
-            if (Directory.Exists(path))
+            if (OrtsPath.DirectoryExists(path))
             {
                 // The file called "TrProfile" should be used as the default track profile, if present
                 string xmlDefault = OrtsPath.Combine(path, "TrProfile.xml");
                 string stfDefault = OrtsPath.Combine(path, "TrProfile.stf");
 
-                if (File.Exists(xmlDefault))
+                if (OrtsPath.FileExists(xmlDefault))
                 {
                     trpFiles.Add(new TRPFile(viewer, xmlDefault));
                     profileNames.Add(Path.GetFileNameWithoutExtension(xmlDefault));
                 }
-                else if (File.Exists(stfDefault))
+                else if (OrtsPath.FileExists(stfDefault))
                 {
                     trpFiles.Add(new TRPFile(viewer, stfDefault));
                     profileNames.Add(Path.GetFileNameWithoutExtension(stfDefault));
@@ -370,8 +370,8 @@ namespace Orts.Viewer3D
                     trpFiles.Add(new TRPFile(viewer, ""));
 
                 // Get all .xml/.stf files that start with "TrProfile"
-                string[] xmlProfiles = Directory.GetFiles(path, "TrProfile*.xml");
-                string[] stfProfiles = Directory.GetFiles(path, "TrProfile*.stf");
+                string[] xmlProfiles = OrtsPath.GetFiles(path, "TrProfile*.xml");
+                string[] stfProfiles = OrtsPath.GetFiles(path, "TrProfile*.stf");
 
                 foreach (string xmlProfile in xmlProfiles)
                 {

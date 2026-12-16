@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using Orts.Parsers.Msts;
 
+using ORTS.Common;
 namespace Orts.Formats.Msts
 {
     public class ShapeDescriptorFile
@@ -42,7 +43,7 @@ namespace Orts.Formats.Msts
             }
             else
             {
-                if (!System.IO.File.Exists(filename)) // If not found, skip
+                if (!OrtsPath.FileExists(filename)) // If not found, skip
                 {
                     shape = null;
                     return;

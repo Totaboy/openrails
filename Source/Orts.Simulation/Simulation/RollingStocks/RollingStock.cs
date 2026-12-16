@@ -25,6 +25,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 
+using ORTS.Common;
 namespace Orts.Simulation.RollingStocks
 {
     public static class RollingStock
@@ -35,7 +36,7 @@ namespace Orts.Simulation.RollingStocks
             GenericWAGFile wagFile = null;
 
             string orFile = ORFileHelper.GetORTSFilePath(wagFilePath);
-            bool ortsWag = File.Exists(orFile);
+            bool ortsWag = OrtsPath.FileExists(orFile);
 
             if (ortsWag)
                 wagFile = SharedGenericWAGFileManager.Get(orFile);

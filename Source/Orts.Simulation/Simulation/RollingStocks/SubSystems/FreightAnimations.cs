@@ -358,7 +358,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems
                     {
                         string loadDataFolder = OrtsPath.Combine(Wagon.Simulator.BasePath, "trains", "trainset", loadData.Folder);
                         string loadFilePath = OrtsPath.Combine(loadDataFolder, loadData.Name + ".load-or");
-                        if (!File.Exists(loadFilePath))
+                        if (!OrtsPath.FileExists(loadFilePath))
                         {
                             Trace.TraceWarning($"Ignored missing load {loadFilePath}");
                             continue;

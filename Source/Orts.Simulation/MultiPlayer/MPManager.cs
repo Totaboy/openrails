@@ -894,7 +894,7 @@ namespace Orts.MultiPlayer
             string ending = "*.eng";
             if (type == 'w') ending = "*.wag";
             var trainsetFolder = OrtsPath.Combine(simulator.BasePath, "trains", "trainset");
-            string[] filePaths = Directory.GetFiles(trainsetFolder, ending, SearchOption.AllDirectories);
+            string[] filePaths = OrtsPath.GetFiles(trainsetFolder, ending, SearchOption.AllDirectories);
             string temp;
             List<string> allEngines = new List<string>();
             SortedList<double, string> carList = new SortedList<double, string>();
@@ -937,7 +937,7 @@ namespace Orts.MultiPlayer
             try
             {
                 string fileName = Simulator.RoutePath + @"\" + Simulator.TRK.Tr_RouteFile.FileName + ".tdb";
-                FileStream file = new FileStream(fileName, FileMode.Open);
+                FileStream file = new FileStream(OrtsPath.Resolve(fileName), FileMode.Open);
                 MD5 md5 = new MD5CryptoServiceProvider();
                 byte[] retVal = md5.ComputeHash(file);
                 file.Close();

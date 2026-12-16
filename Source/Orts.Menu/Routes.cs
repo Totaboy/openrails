@@ -21,6 +21,7 @@ using GNU.Gettext;
 using MSTS;
 using Orts.Formats.Msts;
 
+using ORTS.Common;
 namespace ORTS.Menu
 {
     public class Route
@@ -34,7 +35,7 @@ namespace ORTS.Menu
 
         Route(string path)
         {
-            if (Directory.Exists(path))
+            if (OrtsPath.DirectoryExists(path))
             {
 				var trkFilePath = MSTSPath.GetTRKFileName(path);
                 try
@@ -67,9 +68,9 @@ namespace ORTS.Menu
         {
             var routes = new List<Route>();
             var directory = System.IO.Path.Combine(folder.Path, "ROUTES");
-            if (Directory.Exists(directory))
+            if (OrtsPath.DirectoryExists(directory))
             {
-                foreach (var routeDirectory in Directory.GetDirectories(directory))
+                foreach (var routeDirectory in OrtsPath.GetDirectories(directory))
                 {
                     try
                     {

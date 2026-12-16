@@ -61,6 +61,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
+using ORTS.Common;
 namespace Orts.Viewer3D
 {
     /// <summary>
@@ -618,7 +619,7 @@ namespace Orts.Viewer3D
         /// <param name="loadMipMap">If true it will load the mip-map chain for this texture.</param>
         public static void DDSFromFile(string fileName, GraphicsDevice device, bool loadMipMap, out Texture2D texture)
         {
-            Stream stream = File.OpenRead(fileName);
+            Stream stream = File.OpenRead(OrtsPath.Resolve(fileName));
             Texture tex;
             InternalDDSFromStream(stream, device, 0, loadMipMap, out tex);
             stream.Close();
@@ -643,7 +644,7 @@ namespace Orts.Viewer3D
         /// <param name="loadMipMap">If true it will load the mip-map chain for this texture.</param>
         public static void DDSFromFile(string fileName, GraphicsDevice device, bool loadMipMap, out TextureCube texture)
         {
-            Stream stream = File.OpenRead(fileName);
+            Stream stream = File.OpenRead(OrtsPath.Resolve(fileName));
             Texture tex;
             InternalDDSFromStream(stream, device, 0, loadMipMap, out tex);
             stream.Close();
@@ -668,7 +669,7 @@ namespace Orts.Viewer3D
         /// <param name="loadMipMap">If true it will load the mip-map chain for this texture.</param>
         public static void DDSFromFile(string fileName, GraphicsDevice device, bool loadMipMap, out Texture3D texture)
         {
-            Stream stream = File.OpenRead(fileName);
+            Stream stream = File.OpenRead(OrtsPath.Resolve(fileName));
             Texture tex;
             InternalDDSFromStream(stream, device, 0, loadMipMap, out tex);
             stream.Close();
@@ -2019,7 +2020,7 @@ namespace Orts.Viewer3D
         /// <param name="throwExceptionIfFileExist">Throw an exception if the file exists ?</param>
         public static void DDSToFile(string fileName, bool saveMipMaps, Texture texture, bool throwExceptionIfFileExist)
         {
-            if (throwExceptionIfFileExist && File.Exists(fileName))
+            if (throwExceptionIfFileExist && OrtsPath.FileExists(fileName))
             {
                 throw new Exception("The file allready exists and \"throwExceptionIfFileExist\" is true");
             }

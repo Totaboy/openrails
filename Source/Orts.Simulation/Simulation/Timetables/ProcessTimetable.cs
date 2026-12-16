@@ -296,7 +296,7 @@ namespace Orts.Simulation.Timetables
             }
 
 #if DEBUG_TIMETABLE
-            if (File.Exists(@"C:\temp\timetableproc.txt"))
+            if (OrtsPath.FileExists(@"C:\temp\timetableproc.txt"))
             {
                 File.Delete(@"C:\temp\timetableproc.txt");
             }
@@ -1166,11 +1166,11 @@ namespace Orts.Simulation.Timetables
                 bool binaryloaded = false;
                 var formedpathFilefullBinary = simulator.Settings.GetCacheFilePath("Path", formedpathFilefull);
 
-                if (BinaryPaths && File.Exists(formedpathFilefullBinary))
+                if (BinaryPaths && OrtsPath.FileExists(formedpathFilefullBinary))
                 {
                     var binaryLastWriteTime = File.GetLastWriteTime(formedpathFilefullBinary);
                     if (binaryLastWriteTime < simulator.TDB.LastWriteTime ||
-                        (File.Exists(formedpathFilefull) && binaryLastWriteTime < File.GetLastWriteTime(formedpathFilefull)))
+                        (OrtsPath.FileExists(formedpathFilefull) && binaryLastWriteTime < File.GetLastWriteTime(formedpathFilefull)))
                     {
                         File.Delete(formedpathFilefullBinary);
                     }
@@ -1178,7 +1178,7 @@ namespace Orts.Simulation.Timetables
                     {
                         try
                         {
-                            var infpath = new BinaryReader(new FileStream(formedpathFilefullBinary, FileMode.Open, FileAccess.Read));
+                            var infpath = new BinaryReader(new FileStream(OrtsPath.Resolve(formedpathFilefullBinary), FileMode.Open, FileAccess.Read));
                             var cachePath = infpath.ReadString();
                             if (cachePath != formedpathFilefull)
                             {
@@ -2467,7 +2467,7 @@ namespace Orts.Simulation.Timetables
                         wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".eot");
                     }
 
-                    if (!File.Exists(wagonFilePath))
+                    if (!OrtsPath.FileExists(wagonFilePath))
                     {
                         Trace.TraceWarning($"Ignored missing {(wagon.IsEngine ? "engine" : "wagon")} {wagonFilePath} in consist {consistFile}");
                         continue;

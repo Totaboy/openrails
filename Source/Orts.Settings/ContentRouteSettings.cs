@@ -25,6 +25,7 @@ using Newtonsoft.Json.Linq;
 using LibGit2Sharp;
 #endif
 
+using ORTS.Common;
 namespace ORTS.Settings
 {
     public class ContentRouteSettings
@@ -152,11 +153,11 @@ namespace ORTS.Settings
                 }  
             }
 
-            if (File.Exists(definedContentJsonName))
+            if (OrtsPath.FileExists(definedContentJsonName))
             {
                 try
                 {
-                    var json = File.ReadAllText(definedContentJsonName);
+                    var json = File.ReadAllText(OrtsPath.Resolve(definedContentJsonName));
 
                     IList<JToken> results = JsonConvert.DeserializeObject<JToken>(json) as IList<JToken>;
                     foreach (JToken resultToken in results)
@@ -258,7 +259,7 @@ namespace ORTS.Settings
 
         public static void directoryDelete(string directoryName, ref bool doingTheSumOfTheFileBytes)
         {
-            if (Directory.Exists(directoryName))
+            if (OrtsPath.DirectoryExists(directoryName))
             {
                 // remove the read only flags,
                 // otherwise the Directory.delete does not work in case read only files exists
@@ -269,7 +270,7 @@ namespace ORTS.Settings
 
         private static void directoryRemoveReadOnlyFlagsAndDeleteFile(string directoryName, ref bool doingTheSumOfTheFileBytes)
         {
-            foreach (string filename in Directory.GetFiles(directoryName))
+            foreach (string filename in OrtsPath.GetFiles(directoryName))
             {
                 while (doingTheSumOfTheFileBytes)
                 {
@@ -284,7 +285,7 @@ namespace ORTS.Settings
                 };
                 File.Delete(filename);
             }
-            foreach (string subDirectoryName in Directory.GetDirectories(directoryName))
+            foreach (string subDirectoryName in OrtsPath.GetDirectories(directoryName))
             {
                 directoryRemoveReadOnlyFlagsAndDeleteFile(subDirectoryName, ref doingTheSumOfTheFileBytes);
             }

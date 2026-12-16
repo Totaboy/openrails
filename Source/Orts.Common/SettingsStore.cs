@@ -170,7 +170,7 @@ namespace ORTS.Common
 #if WINDOWS
 				// On Windows a missing INI file keeps the historic behaviour of falling back
 				// to the registry below.
-				if (File.Exists(filePath))
+				if (OrtsPath.FileExists(filePath))
 					return new SettingsStoreLocalIni(filePath, section);
 #else
 				// Other platforms use the file store even when the file does not exist yet;
@@ -881,11 +881,11 @@ namespace ORTS.Common
         static List<IniSection> Parse(string path)
         {
             var sections = new List<IniSection>();
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            if (string.IsNullOrEmpty(path) || !OrtsPath.FileExists(path))
                 return sections;
 
             IniSection current = null;
-            foreach (var rawLine in File.ReadAllLines(path))
+            foreach (var rawLine in File.ReadAllLines(OrtsPath.Resolve(path)))
             {
                 var line = rawLine.Trim();
                 if (line.Length == 0 || line[0] == ';' || line[0] == '#')

@@ -1463,9 +1463,9 @@ namespace Orts.Viewer3D.RollingStock
             if (filename == null)
                 return;
             string smsFilePath = OrtsPath.Combine(wagonFolderSlash, "sound", filename);
-            if (!File.Exists(smsFilePath))
+            if (!OrtsPath.FileExists(smsFilePath))
                 smsFilePath = OrtsPath.Combine(Viewer.Simulator.BasePath, "sound", filename);
-            if (!File.Exists(smsFilePath))
+            if (!OrtsPath.FileExists(smsFilePath))
             {
                 Trace.TraceWarning("Cannot find {1} car sound file {0}", filename, wagonFolderSlash);
                 return;
@@ -1532,9 +1532,9 @@ namespace Orts.Viewer3D.RollingStock
             if (filename == null)
                 return;
             string path = OrtsPath.Combine(Viewer.Simulator.RoutePath, "SOUND", filename);
-            if (!File.Exists(path))
+            if (!OrtsPath.FileExists(path))
                 path = OrtsPath.Combine(Viewer.Simulator.BasePath, "SOUND", filename);
-            if (!File.Exists(path))
+            if (!OrtsPath.FileExists(path))
             {
                 Trace.TraceWarning("Cannot find track sound file {0}", filename);
                 return;

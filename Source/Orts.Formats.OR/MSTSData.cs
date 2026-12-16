@@ -41,7 +41,7 @@ namespace Orts.Formats.OR
 
             string ORfilepath = System.IO.Path.Combine(RoutePath, "OpenRails");
 
-            if (File.Exists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
+            if (OrtsPath.FileExists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
             {
                 SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(ORfilepath, "sigcfg.dat"), true);
             }
@@ -50,13 +50,13 @@ namespace Orts.Formats.OR
                 SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(RoutePath, "sigcfg.dat"), false);
             }
 
-            if (Directory.Exists(OrtsPath.Combine(RoutePath, "Openrails")) && File.Exists(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT")))
+            if (OrtsPath.DirectoryExists(OrtsPath.Combine(RoutePath, "Openrails")) && OrtsPath.FileExists(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT")))
                 TSectionDat = new TrackSectionsFile(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT"));
-            else if (Directory.Exists(OrtsPath.Combine(RoutePath, "GLOBAL")) && File.Exists(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT")))
+            else if (OrtsPath.DirectoryExists(OrtsPath.Combine(RoutePath, "GLOBAL")) && OrtsPath.FileExists(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT")))
                 TSectionDat = new TrackSectionsFile(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT"));
             else
                 TSectionDat = new TrackSectionsFile(OrtsPath.Combine(MstsPath, "GLOBAL", "TSECTION.DAT"));
-            if (File.Exists(OrtsPath.Combine(RoutePath, "TSECTION.DAT")))
+            if (OrtsPath.FileExists(OrtsPath.Combine(RoutePath, "TSECTION.DAT")))
                 TSectionDat.AddRouteTSectionDatFile(OrtsPath.Combine(RoutePath, "TSECTION.DAT"));
             Signals = new AESignals (this, SIGCFG);
         }

@@ -851,7 +851,7 @@ namespace Orts.Simulation.RollingStocks
 
             var cvfBasePath = OrtsPath.Combine(Path.GetDirectoryName(wagFilePath), "CABVIEW");
             var cvfFilePath = OrtsPath.Combine(cvfBasePath, cvfFileName);
-            if (!File.Exists(cvfFilePath))
+            if (!OrtsPath.FileExists(cvfFilePath))
                 return null;
 
             var cvfFile = new CabViewFile(cvfFilePath, cvfBasePath);
@@ -882,7 +882,7 @@ namespace Orts.Simulation.RollingStocks
             if (wag.FreightShapeFileName != null)
             {
                 shapeFilePath = OrtsPath.Combine(wagFolder, wag.FreightShapeFileName);
-                if (shapeFilePath != null && File.Exists(shapeFilePath + "d"))
+                if (shapeFilePath != null && OrtsPath.FileExists(shapeFilePath + "d"))
                 {
                     shapeFile = new ShapeDescriptorFile(shapeFilePath + "d");
                     if (shapeFile.shape.ESD_Bounding_Box != null) boundingLimitsFound = true;
@@ -891,7 +891,7 @@ namespace Orts.Simulation.RollingStocks
             if (!boundingLimitsFound)
             {
                 shapeFilePath = OrtsPath.Combine(wagFolder, wag.MainShapeFileName);
-                if (shapeFilePath != null && File.Exists(shapeFilePath + "d"))
+                if (shapeFilePath != null && OrtsPath.FileExists(shapeFilePath + "d"))
                 {
                     shapeFile = new ShapeDescriptorFile(shapeFilePath + "d");
                     if (shapeFile.shape.ESD_Bounding_Box != null) boundingLimitsFound = true;
@@ -921,19 +921,19 @@ namespace Orts.Simulation.RollingStocks
 
             var cab3dBasePath = OrtsPath.Combine(Path.GetDirectoryName(WagFilePath), "CABVIEW3D");
             var shapeFilePath = OrtsPath.Combine(cab3dBasePath, Cab3DShapeFileName);
-            if (!File.Exists(shapeFilePath))
+            if (!OrtsPath.FileExists(shapeFilePath))
                 return null;
 
             var cvfBasePath = cab3dBasePath;
             var cvfFilePath = OrtsPath.Combine(cvfBasePath, Path.ChangeExtension(Cab3DShapeFileName, "cvf"));
-            if (!File.Exists(cvfFilePath))
+            if (!OrtsPath.FileExists(cvfFilePath))
             {
                 cvfFilePath = OrtsPath.Combine(cvfBasePath, CVFFileName);
-                if (!File.Exists(cvfFilePath))
+                if (!OrtsPath.FileExists(cvfFilePath))
                 {
                     cvfBasePath = OrtsPath.Combine(Path.GetDirectoryName(WagFilePath), "CABVIEW");
                     cvfFilePath = OrtsPath.Combine(cvfBasePath, CVFFileName);
-                    if (!File.Exists(cvfFilePath))
+                    if (!OrtsPath.FileExists(cvfFilePath))
                         return null;
                 }
             }

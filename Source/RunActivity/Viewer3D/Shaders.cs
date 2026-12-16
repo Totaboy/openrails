@@ -36,7 +36,7 @@ namespace Orts.Viewer3D
         static byte[] GetEffectCode(string filename)
         {
             string filePath = Path.Combine(ORTS.Common.Platform.PlatformServices.Current.ApplicationDirectory, "Content", filename + ".mgfx");
-            return File.ReadAllBytes(filePath);
+            return File.ReadAllBytes(OrtsPath.Resolve(filePath));
         }
     }
 

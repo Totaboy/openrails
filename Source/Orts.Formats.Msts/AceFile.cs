@@ -23,6 +23,7 @@ using System.Linq;
 using Microsoft.Xna.Framework.Graphics;
 using ORTS.IO;
 
+using ORTS.Common;
 namespace Orts.Formats.Msts
 {
     public class AceInfo
@@ -33,7 +34,7 @@ namespace Orts.Formats.Msts
     {
         public static Texture2D Texture2DFromFile(GraphicsDevice graphicsDevice, string fileName)
         {
-            using (var stream = File.OpenRead(fileName))
+            using (var stream = File.OpenRead(OrtsPath.Resolve(fileName)))
                 return Texture2DFromStream(graphicsDevice, stream);
         }
 

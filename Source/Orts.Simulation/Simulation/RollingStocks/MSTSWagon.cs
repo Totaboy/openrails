@@ -412,7 +412,7 @@ namespace Orts.Simulation.RollingStocks
             if (MainShapeFileName != null)
             {
                 MainShapeFileName = OrtsPath.Normalize(MainShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, MainShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, MainShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, MainShapeFileName));
                     MainShapeFileName = string.Empty;
@@ -421,7 +421,7 @@ namespace Orts.Simulation.RollingStocks
             if (FreightShapeFileName != null)
             {
                 FreightShapeFileName = OrtsPath.Normalize(FreightShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, FreightShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, FreightShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, FreightShapeFileName));
                     FreightShapeFileName = null;
@@ -430,7 +430,7 @@ namespace Orts.Simulation.RollingStocks
             if (InteriorShapeFileName != null)
             {
                 InteriorShapeFileName = OrtsPath.Normalize(InteriorShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, InteriorShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, InteriorShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, InteriorShapeFileName));
                     InteriorShapeFileName = null;
@@ -440,7 +440,7 @@ namespace Orts.Simulation.RollingStocks
             if (FrontCoupler.Closed.ShapeFileName != null)
             {
                 FrontCoupler.Closed.ShapeFileName = OrtsPath.Normalize(FrontCoupler.Closed.ShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, FrontCoupler.Closed.ShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, FrontCoupler.Closed.ShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, FrontCoupler.Closed.ShapeFileName));
                     FrontCoupler.Closed.ShapeFileName = null;
@@ -450,7 +450,7 @@ namespace Orts.Simulation.RollingStocks
             if (RearCoupler.Closed.ShapeFileName != null)
             {
                 RearCoupler.Closed.ShapeFileName = OrtsPath.Normalize(RearCoupler.Closed.ShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, RearCoupler.Closed.ShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, RearCoupler.Closed.ShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, RearCoupler.Closed.ShapeFileName));
                     RearCoupler.Closed.ShapeFileName = null;
@@ -460,7 +460,7 @@ namespace Orts.Simulation.RollingStocks
             if (FrontAirHose.Connected.ShapeFileName != null)
             {
                 FrontAirHose.Connected.ShapeFileName = OrtsPath.Normalize(FrontAirHose.Connected.ShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, FrontAirHose.Connected.ShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, FrontAirHose.Connected.ShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, FrontAirHose.Connected.ShapeFileName));
                     FrontAirHose.Connected.ShapeFileName = null;
@@ -470,7 +470,7 @@ namespace Orts.Simulation.RollingStocks
             if (RearAirHose.Connected.ShapeFileName != null)
             {
                 RearAirHose.Connected.ShapeFileName = OrtsPath.Normalize(RearAirHose.Connected.ShapeFileName);
-                if (!File.Exists(OrtsPath.Combine(wagonFolder, RearAirHose.Connected.ShapeFileName)))
+                if (!OrtsPath.FileExists(OrtsPath.Combine(wagonFolder, RearAirHose.Connected.ShapeFileName)))
                 {
                     Trace.TraceWarning("{0} references non-existent shape {1}", shortPath, OrtsPath.Combine(wagonFolder, RearAirHose.Connected.ShapeFileName));
                     RearAirHose.Connected.ShapeFileName = null;
@@ -740,7 +740,7 @@ namespace Orts.Simulation.RollingStocks
                     {
                         ortsFreightAnim.ShapeFileName = OrtsPath.Normalize(ortsFreightAnim.ShapeFileName);
                         var shapePath = OrtsPath.Combine(wagonFolder, ortsFreightAnim.ShapeFileName);
-                        if (!File.Exists(shapePath))
+                        if (!OrtsPath.FileExists(shapePath))
                         {
                             Trace.TraceWarning("ORTS FreightAnim in trainset {0} references non-existent shape {1}", shortPath, shapePath);
                             ortsFreightAnim.ShapeFileName = null;

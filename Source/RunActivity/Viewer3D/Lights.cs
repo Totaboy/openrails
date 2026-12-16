@@ -157,11 +157,11 @@ namespace Orts.Viewer3D
         string DefineFullTexturePath(string textureName, bool searchSpecificTexture = false)
         {
             var carFolder = Path.GetDirectoryName(Car.WagFilePath);
-            if (File.Exists(OrtsPath.Combine(carFolder, textureName)))
+            if (OrtsPath.FileExists(OrtsPath.Combine(carFolder, textureName)))
                 return OrtsPath.Combine(carFolder, textureName);
             if (searchSpecificTexture)
                 Trace.TraceWarning("Could not find light graphic {0} at {1}", textureName, OrtsPath.Combine(carFolder, textureName));
-            if (File.Exists(OrtsPath.Combine(Viewer.ContentPath, textureName)))
+            if (OrtsPath.FileExists(OrtsPath.Combine(Viewer.ContentPath, textureName)))
                 return OrtsPath.Combine(Viewer.ContentPath, textureName);
             return OrtsPath.Combine(Viewer.ContentPath, "LightGlow.png");
         }

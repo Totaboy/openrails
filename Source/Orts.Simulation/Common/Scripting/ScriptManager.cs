@@ -152,7 +152,7 @@ namespace Orts.Common.Scripting
             }
             catch (Exception error)
             {
-                if (File.Exists(scriptPath) || Directory.Exists(scriptPath))
+                if (OrtsPath.FileExists(scriptPath) || OrtsPath.DirectoryExists(scriptPath))
                     Trace.WriteLine(new FileLoadException(scriptPath, error));
                 else
                     Trace.TraceWarning("Ignored missing script {0}", scriptPath);
@@ -169,9 +169,9 @@ namespace Orts.Common.Scripting
             if (path == null || path == "")
                 return null;
 
-            if (!Directory.Exists(path)) return null;
+            if (!OrtsPath.DirectoryExists(path)) return null;
 
-            var files = Directory.GetFiles(path, "*.cs");
+            var files = OrtsPath.GetFiles(path, "*.cs");
 
             if (files == null || files.Length == 0) return null;
 

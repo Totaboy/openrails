@@ -43,7 +43,7 @@ namespace ORTS.Settings
             if (string.IsNullOrEmpty(dataFolder))
                 dataFolder = Path.Combine(Path.GetTempPath(), ApplicationInfo.ProductName);
             UserDataFolder = dataFolder;
-            if (!Directory.Exists(UserDataFolder)) Directory.CreateDirectory(UserDataFolder);
+            if (!OrtsPath.DirectoryExists(UserDataFolder)) Directory.CreateDirectory(UserDataFolder);
             DeletedSaveFolder = Path.Combine(UserDataFolder, "Deleted Saves");
             SavePackFolder = Path.Combine(UserDataFolder, "Save Packs");
         }
@@ -538,7 +538,7 @@ namespace ORTS.Settings
 
             var directory = Path.Combine(UserSettings.UserDataFolder, "Cache", type);
 
-            if (!Directory.Exists(directory))
+            if (!OrtsPath.DirectoryExists(directory))
                 Directory.CreateDirectory(directory);
 
             return Path.Combine(directory, hash + ".cache-or");

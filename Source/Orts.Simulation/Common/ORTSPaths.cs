@@ -28,13 +28,13 @@ namespace Orts.Common
         public static string FindTrainCarPlugin( string initialFolder, string filename )
         {
             string dllPath = OrtsPath.Combine(initialFolder, filename);  // search in trainset folder
-            if (File.Exists(dllPath))
+            if (OrtsPath.FileExists(dllPath))
                 return dllPath;
             string rootFolder = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(initialFolder))), "OpenRails");
-            if( Directory.Exists( rootFolder ) )
+            if( OrtsPath.DirectoryExists( rootFolder ) )
             {
                 dllPath = Path.Combine(rootFolder, filename);
-                if (File.Exists(dllPath))
+                if (OrtsPath.FileExists(dllPath))
                     return dllPath;
             }
             return filename;   // then search in OpenRails program folder
@@ -62,7 +62,7 @@ namespace Orts.Common
                 if (path != null)
                 {
                     var fullPath = OrtsPath.Combine(path, branch);
-                    if (File.Exists(fullPath))
+                    if (OrtsPath.FileExists(fullPath))
                         return fullPath;
                 }
             }

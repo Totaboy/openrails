@@ -35,6 +35,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 
+using ORTS.Common;
 namespace Orts.Formats.OR
 {
     /// <summary>
@@ -61,7 +62,7 @@ namespace Orts.Formats.OR
             Separator = String.Empty;
             try
             {
-                using (StreamReader scrStream = new StreamReader(filePath, true))
+                using (StreamReader scrStream = new StreamReader(OrtsPath.Resolve(filePath), true))
                 {
                     TTFilePreliminaryRead(filePath, scrStream, Separator);
                 }

@@ -309,7 +309,7 @@ namespace Orts.Simulation
 
             TDB = new TrackDatabaseFile(OrtsPath.Combine(RoutePath, TRK.Tr_RouteFile.FileName + ".tdb"));
 
-            if (File.Exists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
+            if (OrtsPath.FileExists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
             {
                 SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(ORfilepath, "sigcfg.dat"), true);
             }
@@ -318,13 +318,13 @@ namespace Orts.Simulation
                 SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(RoutePath, "sigcfg.dat"), false);
             }
 
-            if (Directory.Exists(OrtsPath.Combine(RoutePath, "Openrails")) && File.Exists(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT")))
+            if (OrtsPath.DirectoryExists(OrtsPath.Combine(RoutePath, "Openrails")) && OrtsPath.FileExists(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT")))
                 TSectionDat = new TrackSectionsFile(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT"));
-            else if (Directory.Exists(OrtsPath.Combine(RoutePath, "GLOBAL")) && File.Exists(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT")))
+            else if (OrtsPath.DirectoryExists(OrtsPath.Combine(RoutePath, "GLOBAL")) && OrtsPath.FileExists(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT")))
                 TSectionDat = new TrackSectionsFile(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT"));
             else
                 TSectionDat = new TrackSectionsFile(OrtsPath.Combine(BasePath, "GLOBAL", "TSECTION.DAT"));
-            if (File.Exists(OrtsPath.Combine(RoutePath, "TSECTION.DAT")))
+            if (OrtsPath.FileExists(OrtsPath.Combine(RoutePath, "TSECTION.DAT")))
                 TSectionDat.AddRouteTSectionDatFile(OrtsPath.Combine(RoutePath, "TSECTION.DAT"));
 
 #if ACTIVITY_EDITOR
@@ -334,13 +334,13 @@ namespace Orts.Simulation
 #endif
 
             var rdbFile = OrtsPath.Combine(RoutePath, TRK.Tr_RouteFile.FileName + ".rdb");
-            if (File.Exists(rdbFile))
+            if (OrtsPath.FileExists(rdbFile))
             {
                 RDB = new RoadDatabaseFile(rdbFile);
             }
 
             string carSpawnFile = OrtsPath.Combine(RoutePath, "carspawn.dat");
-            if (File.Exists(carSpawnFile))
+            if (OrtsPath.FileExists(carSpawnFile))
             {
                 CarSpawnerLists = new List<CarSpawnerList>();
                 CarSpawnerFile = new CarSpawnerFile(carSpawnFile, OrtsPath.Combine(RoutePath, "shapes") + Path.DirectorySeparatorChar, CarSpawnerLists);
@@ -348,7 +348,7 @@ namespace Orts.Simulation
 
             // Extended car spawner file
             string extCarSpawnFile = ORFileHelper.GetORTSFilePath(carSpawnFile);
-            if (File.Exists(extCarSpawnFile))
+            if (OrtsPath.FileExists(extCarSpawnFile))
             {
                 if (CarSpawnerLists == null) CarSpawnerLists = new List<CarSpawnerList>();
                 ExtCarSpawnerFile = new ExtCarSpawnerFile(extCarSpawnFile, OrtsPath.Combine(RoutePath, "shapes") + Path.DirectorySeparatorChar, CarSpawnerLists);
@@ -356,13 +356,13 @@ namespace Orts.Simulation
 
             // Load animated clocks if file "animated.clocks-or" exists --------------------------------------------------------
             var clockFile = OrtsPath.Combine(RoutePath, "animated.clocks-or");
-            if (File.Exists(clockFile))
+            if (OrtsPath.FileExists(clockFile))
             {
                 new ClocksFile(clockFile, ClockShapeList, OrtsPath.Combine(RoutePath, "shapes") + Path.DirectorySeparatorChar);
             }
 
             // Generate a list of EOTs that may be used to attach at end of train
-            if (Directory.Exists(EOTPath))
+            if (OrtsPath.DirectoryExists(EOTPath))
             {
                 FullEOTPaths = new FullEOTPaths(EOTPath);
             }
@@ -383,7 +383,7 @@ namespace Orts.Simulation
             // check for existence of activity file in OpenRails subfolder
 
             activityPath = ORFileHelper.GetORTSFilePath(activityPath);
-            if (File.Exists(activityPath))
+            if (OrtsPath.FileExists(activityPath))
             {
                 // We have an OR-specific addition to world file
                 Activity.InsertORSpecificData(activityPath);
@@ -1331,7 +1331,7 @@ namespace Orts.Simulation
                     wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".eot");
                 }
 
-                if (!File.Exists(wagonFilePath))
+                if (!OrtsPath.FileExists(wagonFilePath))
                 {
                     // First wagon is the player's loco and required, so issue a fatal error message
                     if (wagon == conFile.Train.TrainCfg.WagonList[0])
@@ -1556,7 +1556,7 @@ namespace Orts.Simulation
                             wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".eot");
                         }
 
-                        if (!File.Exists(wagonFilePath))
+                        if (!OrtsPath.FileExists(wagonFilePath))
                         {
                             Trace.TraceWarning($"Ignored missing {(wagon.IsEngine ? "engine" : "wagon")} {wagonFilePath} in activity definition {activityObject.Train_Config.TrainCfg.Name}");
                             continue;
@@ -2269,14 +2269,14 @@ namespace Orts.Simulation
             logfilebase = String.Concat(logfilebase, appendix);
             logfilefull = String.Concat(logfilebase, ".csv");
 
-            bool logExists = File.Exists(logfilefull);
+            bool logExists = OrtsPath.FileExists(logfilefull);
             int logCount = 0;
 
             while (logExists && logCount < 100)
             {
                 logCount++;
                 logfilefull = String.Concat(logfilebase, "_", logCount.ToString("00"), ".csv");
-                logExists = File.Exists(logfilefull);
+                logExists = OrtsPath.FileExists(logfilefull);
             }
 
             if (logExists) logfilefull = String.Empty;

@@ -2024,14 +2024,14 @@ namespace Orts.Viewer3D
             // commented lines allow reading the animation block from an additional file in an Openrails subfolder
 //            string orFilePath = ORFileHelper.GetORTSFilePath(filePath);
             var sFile = new ShapeFile(filePath, Viewer.Settings.SuppressShapeWarnings);
-//            if (file.ToLower().Contains("turntable") && File.Exists(orFilePath))
+//            if (file.ToLower().Contains("turntable") && OrtsPath.FileExists(orFilePath))
 //            {
 //                sFile.ReadAnimationBlock(orFilePath);
 //            }
 
 
             var textureFlags = Helpers.TextureFlags.None;
-            if (File.Exists(FilePath + "d"))
+            if (OrtsPath.FileExists(FilePath + "d"))
             {
                 var sdFile = new ShapeDescriptorFile(FilePath + "d");
                 textureFlags = (Helpers.TextureFlags)sdFile.shape.ESD_Alternative_Texture;

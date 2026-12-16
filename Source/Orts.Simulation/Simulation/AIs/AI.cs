@@ -67,7 +67,7 @@ namespace Orts.Simulation.AIs
             Simulator = simulator;
 
 #if WITH_PATH_DEBUG
-            if (File.Exists(@"C:\temp\checkpath.txt"))
+            if (OrtsPath.FileExists(@"C:\temp\checkpath.txt"))
             {
                 File.Delete(@"C:\temp\checkpath.txt");
             }
@@ -876,7 +876,7 @@ namespace Orts.Simulation.AIs
                     wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".eot");
                 }
 
-                if (!File.Exists(wagonFilePath))
+                if (!OrtsPath.FileExists(wagonFilePath))
                 {
                     Trace.TraceWarning($"Ignored missing {(wagon.IsEngine ? "engine" : "wagon")} {wagonFilePath} in consist {consistFileName}");
                     continue;

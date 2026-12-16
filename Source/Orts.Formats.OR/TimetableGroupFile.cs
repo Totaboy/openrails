@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using ORTS.Common;
 namespace Orts.Formats.OR
 {
     /// <summary>
@@ -38,7 +39,7 @@ namespace Orts.Formats.OR
             Description = String.Empty;
             try
             {
-                using (StreamReader scrStream = new StreamReader(filePath, true))
+                using (StreamReader scrStream = new StreamReader(OrtsPath.Resolve(filePath), true))
                 {
                     MultiTTFilePreliminaryRead(filePath, directory, scrStream);
                     if (String.IsNullOrEmpty(Description)) Description = filePath;
@@ -99,7 +100,7 @@ namespace Orts.Formats.OR
             Description = String.Empty;
             try
             {
-                using (StreamReader scrStream = new StreamReader(filePath, true))
+                using (StreamReader scrStream = new StreamReader(OrtsPath.Resolve(filePath), true))
                 {
                     MultiTTFileRead(filePath, directory, scrStream);
                     if (String.IsNullOrEmpty(Description)) Description = filePath;

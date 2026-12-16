@@ -55,24 +55,24 @@ namespace Orts.Viewer3D.Common
             var textureName = Path.GetFileName(textureFile);
             var textureNightPath = OrtsPath.Combine(texturePath, "Night");
             var parentNightPath = OrtsPath.Combine(Path.GetDirectoryName(texturePath) ?? string.Empty, "Night");
-            var nightTexturePath = !File.Exists(OrtsPath.Combine(textureNightPath, textureName)) &&
-                !File.Exists(OrtsPath.Combine(textureNightPath, Path.ChangeExtension(textureName, ".dds")))
+            var nightTexturePath = !OrtsPath.FileExists(OrtsPath.Combine(textureNightPath, textureName)) &&
+                !OrtsPath.FileExists(OrtsPath.Combine(textureNightPath, Path.ChangeExtension(textureName, ".dds")))
                 ? parentNightPath
                 : textureNightPath;
 
             var nightTextureFile = OrtsPath.Combine(nightTexturePath, textureName);
-            if (Path.GetExtension(nightTextureFile) == ".dds" && File.Exists(nightTextureFile))
+            if (Path.GetExtension(nightTextureFile) == ".dds" && OrtsPath.FileExists(nightTextureFile))
             {
                 return nightTextureFile;
             }
             else if (Path.GetExtension(nightTextureFile) == ".ace")
             {
                 var alternativeTexture = Path.ChangeExtension(nightTextureFile, ".dds");
-                if (File.Exists(alternativeTexture))
+                if (OrtsPath.FileExists(alternativeTexture))
                 {
                     return alternativeTexture;
                 }
-                else if (File.Exists(nightTextureFile))
+                else if (OrtsPath.FileExists(nightTextureFile))
                 {
                     return nightTextureFile;
                 }

@@ -38,6 +38,7 @@ using MenuFolder = ORTS.Menu.Folder;
 using MenuPath = ORTS.Menu.Path;
 using MenuRoute = ORTS.Menu.Route;
 
+using ORTS.Common;
 namespace Orts.Droid
 {
     /// <summary>
@@ -335,7 +336,7 @@ namespace Orts.Droid
                     if (!string.IsNullOrEmpty(root))
                     {
                         Directory.CreateDirectory(root);
-                        hasRoutesFolder = Directory.Exists(System.IO.Path.Combine(root, "ROUTES"));
+                        hasRoutesFolder = OrtsPath.DirectoryExists(System.IO.Path.Combine(root, "ROUTES"));
                         var folder = new MenuFolder("Device", root);
                         foreach (var route in MenuRoute.GetRoutes(folder))
                             found.Add(new RouteEntry(folder, route));

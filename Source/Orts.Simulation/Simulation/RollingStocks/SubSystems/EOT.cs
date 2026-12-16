@@ -49,10 +49,10 @@ namespace Orts.Simulation.RollingStocks.SubSystems
     {
          public FullEOTPaths (string eotPath)
         {
-            var directories = Directory.GetDirectories(eotPath);
+            var directories = OrtsPath.GetDirectories(eotPath);
             foreach (var directory in directories)
             {
-                var files = Directory.GetFiles(directory, "*.eot");
+                var files = OrtsPath.GetFiles(directory, "*.eot");
                 foreach (var file in files)
                 {
                     Add(file);

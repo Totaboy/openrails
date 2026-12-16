@@ -35,7 +35,7 @@ namespace ORTS.Menu
 
         internal Consist(string filePath, Folder folder)
         {
-            if (File.Exists(filePath))
+            if (OrtsPath.FileExists(filePath))
             {
                 try
                 {
@@ -59,7 +59,7 @@ namespace ORTS.Menu
 
         internal Consist(string filePath, Folder folder, bool reverseConsist)
         {
-            if (File.Exists(filePath))
+            if (OrtsPath.FileExists(filePath))
             {
                 try
                 {
@@ -90,9 +90,9 @@ namespace ORTS.Menu
         {
             var consists = new List<Consist>();
             var directory = System.IO.Path.Combine(System.IO.Path.Combine(folder.Path, "TRAINS"), "CONSISTS");
-            if (Directory.Exists(directory))
+            if (OrtsPath.DirectoryExists(directory))
             {
-                foreach (var consist in Directory.GetFiles(directory, "*.con"))
+                foreach (var consist in OrtsPath.GetFiles(directory, "*.con"))
                 {
                     try
                     {
@@ -185,7 +185,7 @@ namespace ORTS.Menu
             {
                 Name = catalog.GetString("- Any Locomotive -");
             }
-            else if (File.Exists(filePath))
+            else if (OrtsPath.FileExists(filePath))
             {
                 EngineFile engFile;
                 try

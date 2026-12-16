@@ -461,7 +461,7 @@ namespace Orts.Viewer3D.Processes
             CopyLog(Path.Combine(UserSettings.UserDataFolder, saveSet.FileStem + ".txt"));
 
             // Copy the evaluation file to the save folder
-            if (File.Exists(Program.EvaluationFilename))
+            if (OrtsPath.FileExists(Program.EvaluationFilename))
                 File.Copy(Program.EvaluationFilename, Path.Combine(UserSettings.UserDataFolder, saveSet.FileStem + ".evaluation.txt"), true); 
         }
 
@@ -517,7 +517,7 @@ namespace Orts.Viewer3D.Processes
             // First use the .save file to check the validity and extract the route and activity.
             var saveFile = GetSaveFile(args);
             var versionAndBuild = new[] { "", "", "" };
-            using (BinaryReader inf = new BinaryReader(new FileStream(saveFile, FileMode.Open, FileAccess.Read)))
+            using (BinaryReader inf = new BinaryReader(new FileStream(OrtsPath.Resolve(saveFile), FileMode.Open, FileAccess.Read)))
             {
                 try // Because Restore() methods may try to read beyond the end of an out of date file.
                 {
@@ -616,7 +616,7 @@ namespace Orts.Viewer3D.Processes
 
             // First use the .save file to extract the route and activity.
             string saveFile = GetSaveFile(args);
-            using (BinaryReader inf = new BinaryReader(new FileStream(saveFile, FileMode.Open, FileAccess.Read)))
+            using (BinaryReader inf = new BinaryReader(new FileStream(OrtsPath.Resolve(saveFile), FileMode.Open, FileAccess.Read)))
             {
                 inf.ReadString();    // Revision
                 inf.ReadString();    // Build
@@ -667,7 +667,7 @@ namespace Orts.Viewer3D.Processes
                     var f = Path.Combine(UserSettings.UserDataFolder, c.FileStem);
                     if (!f.EndsWith(".save"))
                         f += ".save";
-                    if (File.Exists(f))
+                    if (OrtsPath.FileExists(f))
                     {
                         previousSaveFile = f;
                         // Move commands after this to the replay command list.
@@ -686,7 +686,7 @@ namespace Orts.Viewer3D.Processes
                 replayCommandList.AddRange(log.CommandList);    // copy the commands before deleting them.
                 log.CommandList.Clear();
                 // But we have no args, so have to get these from the Save
-                using (var inf = new BinaryReader(new FileStream(saveFile, FileMode.Open, FileAccess.Read)))
+                using (var inf = new BinaryReader(new FileStream(OrtsPath.Resolve(saveFile), FileMode.Open, FileAccess.Read)))
                 {
                     inf.ReadString();    // Revision
                     inf.ReadString();    // Build
@@ -699,7 +699,7 @@ namespace Orts.Viewer3D.Processes
             else
             {
                 // Resume from previous SaveFile and then replay
-                using (var inf = new BinaryReader(new FileStream(previousSaveFile, FileMode.Open, FileAccess.Read)))
+                using (var inf = new BinaryReader(new FileStream(OrtsPath.Resolve(previousSaveFile), FileMode.Open, FileAccess.Read)))
                 {
                     GetValidSaveVersionAndBuild(settings, saveFile, inf);
 
@@ -819,7 +819,7 @@ namespace Orts.Viewer3D.Processes
 
         void InitLogging(UserSettings settings, string[] args, bool appendLog)
         {
-            if (settings.Logging && (settings.LoggingPath.Length > 0) && Directory.Exists(settings.LoggingPath))
+            if (settings.Logging && (settings.LoggingPath.Length > 0) && OrtsPath.DirectoryExists(settings.LoggingPath))
             {
                 string fileName;
                 try
@@ -957,7 +957,7 @@ namespace Orts.Viewer3D.Processes
             // The loading of the cached data doesn't matter if anything goes wrong; we'll simply have no progress bar.
             try
             {
-                using (var data = File.OpenRead(LoadingDataFilePath))
+                using (var data = File.OpenRead(OrtsPath.Resolve(LoadingDataFilePath)))
                 {
                     using (var reader = new BinaryReader(data))
                     {
@@ -1583,7 +1583,7 @@ namespace Orts.Viewer3D.Processes
                 }
                 loadingScreen = loadingScreen == null ? defaultScreen : loadingScreen;
                 var path = ORTS.Common.OrtsPath.Combine(Simulator.RoutePath, loadingScreen);
-                if (Path.GetExtension(path) == ".dds" && File.Exists(path))
+                if (Path.GetExtension(path) == ".dds" && OrtsPath.FileExists(path))
                 {
                     DDSLib.DDSFromFile(path, gd, true, out texture);
                 }
@@ -1591,18 +1591,18 @@ namespace Orts.Viewer3D.Processes
                 {
                     var alternativeTexture = Path.ChangeExtension(path, ".dds");
 
-                    if (File.Exists(alternativeTexture))
+                    if (OrtsPath.FileExists(alternativeTexture))
                     {
                         DDSLib.DDSFromFile(alternativeTexture, gd, true, out texture);
                     }
-                    else if (File.Exists(path))
+                    else if (OrtsPath.FileExists(path))
                     {
                         texture = Orts.Formats.Msts.AceFile.Texture2DFromFile(gd, path);
                     }
                     else
                     {
                         path = ORTS.Common.OrtsPath.Combine(Simulator.RoutePath, defaultScreen);
-                        if (File.Exists(path))
+                        if (OrtsPath.FileExists(path))
                         {
                             texture = Orts.Formats.Msts.AceFile.Texture2DFromFile(gd, path);
                         }

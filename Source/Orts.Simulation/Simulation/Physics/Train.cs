@@ -2880,7 +2880,7 @@ namespace Orts.Simulation.Physics
 
             var stringBuild = new StringBuilder();
 
-            if (!File.Exists(DataLogFile))
+            if (!OrtsPath.FileExists(DataLogFile))
             {
                 char Separator = (char)(DataLogger.Separators)Enum.Parse(typeof(DataLogger.Separators), Simulator.Settings.DataLoggerSeparator);
 

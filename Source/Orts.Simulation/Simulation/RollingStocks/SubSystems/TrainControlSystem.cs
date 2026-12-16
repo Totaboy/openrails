@@ -262,7 +262,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems
                     Path.Combine(Simulator.BasePath, "SOUND"),
                 };
                     var soundPath = ORTSPaths.GetFileFromFolders(soundPathArray, SoundFileName);
-                    if (File.Exists(soundPath))
+                    if (OrtsPath.FileExists(soundPath))
                         Sounds.Add(Script, soundPath);
                 }
 
@@ -915,7 +915,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems
 
         private T LoadParameter<T>(string sectionName, string keyName, T defaultValue)
         {
-            if (File.Exists(TrainParametersFileName))
+            if (OrtsPath.FileExists(TrainParametersFileName))
             {
                 var buffer = new StringBuilder(256);
                 var length = NativeMethods.GetPrivateProfileString(sectionName, keyName, null, buffer, buffer.Capacity, TrainParametersFileName);
@@ -924,7 +924,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems
                     return (T)Convert.ChangeType(buffer.ToString().Trim(), typeof(T), System.Globalization.CultureInfo.InvariantCulture);
             }
 
-            if (File.Exists(ParametersFileName))
+            if (OrtsPath.FileExists(ParametersFileName))
             {
                 var buffer = new StringBuilder(256);
                 var length = NativeMethods.GetPrivateProfileString(sectionName, keyName, null, buffer, buffer.Capacity, ParametersFileName);

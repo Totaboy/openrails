@@ -23,6 +23,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 
+using ORTS.Common;
 namespace Orts.Parsers.Msts
 {
     /// <summary>
@@ -37,6 +38,7 @@ namespace Orts.Parsers.Msts
 
         public static SBR Open(string filename)
         {
+            filename = OrtsPath.Resolve(filename);
             Stream fb = new FileStream(filename, FileMode.Open, FileAccess.Read);
 
             byte[] buffer = new byte[34];

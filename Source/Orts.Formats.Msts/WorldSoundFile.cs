@@ -21,6 +21,7 @@ using System.IO;
 using Microsoft.Xna.Framework;
 using Orts.Parsers.Msts;
 
+using ORTS.Common;
 namespace Orts.Formats.Msts
 {
     public class WorldSoundFile
@@ -34,7 +35,7 @@ namespace Orts.Formats.Msts
 
         public void Read(string wsfilename, TrItem[] trItems)
         {
-            if (File.Exists(wsfilename))
+            if (OrtsPath.FileExists(wsfilename))
             {
                 using (STFReader stf = new STFReader(wsfilename, false))
                 {

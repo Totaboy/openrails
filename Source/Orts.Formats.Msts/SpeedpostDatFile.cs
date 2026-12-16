@@ -24,6 +24,7 @@ using Orts.Parsers.Msts;
 
 // <Comment> This file parses only the shape names for temporary speed restrictions; the other shape names are not needed
 // </Comment>
+using ORTS.Common;
 namespace Orts.Formats.Msts
 {
 
@@ -42,7 +43,7 @@ namespace Orts.Formats.Msts
                              if (dataItem != null)
                              {
                                 dataItem = shapePath + dataItem;
-                                if (File.Exists(dataItem))
+                                if (OrtsPath.FileExists(dataItem))
                                     TempSpeedShapeNames[0] = dataItem;
                                 else
                                     STFException.TraceWarning(stf, String.Format("Non-existent shape file {0} referenced", dataItem));
@@ -55,7 +56,7 @@ namespace Orts.Formats.Msts
                              if (dataItem != null)
                              {
                                 dataItem = shapePath + dataItem;
-                                if (File.Exists(dataItem))
+                                if (OrtsPath.FileExists(dataItem))
                                     TempSpeedShapeNames[1] = dataItem;
                                 else
                                     STFException.TraceWarning(stf, String.Format("Non-existent shape file {0} referenced", dataItem));
@@ -68,7 +69,7 @@ namespace Orts.Formats.Msts
                              if (dataItem != null)
                              {
                                 dataItem = shapePath + dataItem;
-                                if (File.Exists(dataItem))
+                                if (OrtsPath.FileExists(dataItem))
                                     TempSpeedShapeNames[2] = dataItem;
                                 else
                                     STFException.TraceWarning(stf, String.Format("Non-existent shape file {0} referenced", dataItem));

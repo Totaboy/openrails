@@ -18,6 +18,7 @@
 using System;
 using System.IO;
 
+using ORTS.Common;
 namespace Orts.Common
 {
     public static class ORFileHelper
@@ -71,7 +72,7 @@ namespace Orts.Common
         {
             string orPath = GetORTSFilePath(path);
 
-            if (File.Exists(orPath))
+            if (OrtsPath.FileExists(orPath))
                 return orPath;
             else
                 return path;

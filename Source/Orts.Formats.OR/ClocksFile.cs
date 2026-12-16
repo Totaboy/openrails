@@ -25,6 +25,7 @@ using System.IO;
 using System.Linq;
 using JsonReader = Orts.Parsers.OR.JsonReader;
 
+using ORTS.Common;
 namespace Orts.Formats.OR
 {
     /// <summary>
@@ -86,7 +87,7 @@ namespace Orts.Formats.OR
                     ClockShape.Name = path;
                     if (string.IsNullOrEmpty(stringValue))
                         return false;
-                    if (File.Exists(path) == false)
+                    if (OrtsPath.FileExists(path) == false)
                         Trace.TraceWarning($"Non-existent shape file {path} referenced in animated.clocks-or");
                     break;
 
@@ -180,7 +181,7 @@ namespace Orts.Formats.OR
                         else
                         {
                             var dataItem = new ClockShape(stf, shapePath);
-                            if (File.Exists(shapePath + dataItem.Name))
+                            if (OrtsPath.FileExists(shapePath + dataItem.Name))
                                 clockDataItems.Add(dataItem);
                             else
                                 STFException.TraceWarning(stf, String.Format("Non-existent shape file {0} referenced", dataItem.Name));

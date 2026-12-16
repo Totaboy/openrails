@@ -61,14 +61,14 @@ namespace MSTS
 				}
 
 				// Verify installation at this location
-				if (!Directory.Exists(DefaultLocation))
+				if (!OrtsPath.DirectoryExists(DefaultLocation))
 					throw new FileNotFoundException("MSTS directory '" + DefaultLocation + "' does not exist.", DefaultLocation);
 #else
 				// No registry on this platform: the content root must be configured by the host.
 				DefaultLocation = PlatformServices.Current.ContentRoot;
 				if (String.IsNullOrEmpty(DefaultLocation))
 					throw new DirectoryNotFoundException("MSTS/Open Rails content root is not configured. Set the ORTS_CONTENT_ROOT environment variable or PlatformServices.Current.ContentRoot.");
-				if (!Directory.Exists(DefaultLocation))
+				if (!OrtsPath.DirectoryExists(DefaultLocation))
 					throw new FileNotFoundException("MSTS directory '" + DefaultLocation + "' does not exist.", DefaultLocation);
 #endif
 			}
@@ -109,9 +109,9 @@ namespace MSTS
 
         public static string GetTRKFileName(string routeFolderPath)
         {
-            if (!Directory.Exists(routeFolderPath))
+            if (!OrtsPath.DirectoryExists(routeFolderPath))
                 throw new DirectoryNotFoundException(routeFolderPath);
-            var trkFileNames = Directory.GetFiles(routeFolderPath, "*.trk");
+            var trkFileNames = OrtsPath.GetFiles(routeFolderPath, "*.trk");
             if (trkFileNames.Length == 0)
                 throw new FileNotFoundException("TRK file not found in '" + routeFolderPath + "'.", Path.Combine(routeFolderPath, Path.GetFileName(routeFolderPath)));
             return trkFileNames[0];
@@ -128,7 +128,7 @@ namespace MSTS
             string trainsetSoundPath = OrtsPath.Combine(Path.GetDirectoryName(wagfilename), "SOUND", soundfile);
             string globalSoundPath = OrtsPath.Combine(GlobalSoundFolder(), soundfile);
 
-            return File.Exists(trainsetSoundPath) ? trainsetSoundPath : globalSoundPath;
+            return OrtsPath.FileExists(trainsetSoundPath) ? trainsetSoundPath : globalSoundPath;
         }
 
 
@@ -143,7 +143,7 @@ namespace MSTS
             string smsSoundPath = OrtsPath.Combine(Path.GetDirectoryName(smsfilename), soundfile);
             string globalSoundPath = OrtsPath.Combine(GlobalSoundFolder(), soundfile);
 
-            return File.Exists(smsSoundPath) ? smsSoundPath : globalSoundPath;
+            return OrtsPath.FileExists(smsSoundPath) ? smsSoundPath : globalSoundPath;
         }
 
         public static string TITFilePath(string route)

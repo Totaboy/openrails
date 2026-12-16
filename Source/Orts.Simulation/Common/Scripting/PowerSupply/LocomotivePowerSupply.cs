@@ -621,7 +621,7 @@ namespace ORTS.Scripting.Api
 
         protected T LoadParameter<T>(string sectionName, string keyName, T defaultValue)
         {
-            if (File.Exists(LpsHost.ParametersFileName))
+            if (OrtsPath.FileExists(LpsHost.ParametersFileName))
             {
                 var buffer = new StringBuilder(256);
                 var length = NativeMethods.GetPrivateProfileString(sectionName, keyName, null, buffer, buffer.Capacity, LpsHost.ParametersFileName);

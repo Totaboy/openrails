@@ -351,7 +351,7 @@ namespace Orts.Viewer3D
             ContentPath = Game.ContentPath;
             ENVFile = new EnvironmentFile(OrtsPath.Combine(Simulator.RoutePath, "ENVFILES", Simulator.TRK.Tr_RouteFile.Environment.ENVFileName(Simulator.Season, Simulator.WeatherType)));
 
-            if (File.Exists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
+            if (OrtsPath.FileExists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
             {
                 SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(ORfilepath, "sigcfg.dat"), true);
             }
@@ -386,7 +386,7 @@ namespace Orts.Viewer3D
             if (Simulator.ActivityRun != null && Simulator.Activity.Tr_Activity.Tr_Activity_File.ActivityRestrictedSpeedZones != null)
             {
                 var speedpostDatFile = OrtsPath.Combine(Simulator.RoutePath, "speedpost.dat");
-                if (File.Exists(speedpostDatFile))
+                if (OrtsPath.FileExists(speedpostDatFile))
                 {
                     SpeedpostDatFile = new SpeedpostDatFile(speedpostDatFile, OrtsPath.Combine(Simulator.RoutePath, "shapes") + Path.DirectorySeparatorChar);
                 }
@@ -946,7 +946,7 @@ namespace Orts.Viewer3D
         private void LoadDefectCarSound(TrainCar car, string filename)
         {
             var smsFilePath = OrtsPath.Combine(Simulator.BasePath, "sound", filename);
-            if (!File.Exists(smsFilePath))
+            if (!OrtsPath.FileExists(smsFilePath))
             {
                 Trace.TraceWarning("Cannot find defect car sound file {0}", filename);
                 return;
@@ -1850,7 +1850,7 @@ namespace Orts.Viewer3D
             if (Visibility == VisibilityState.Hidden)  // Test for Hidden state must come before setting Hidden state.
             {
                 Visibility = VisibilityState.ScreenshotPending;  // Next state else this path would be taken more than once.
-                if (!Directory.Exists(Settings.ScreenshotPath))
+                if (!OrtsPath.DirectoryExists(Settings.ScreenshotPath))
                     Directory.CreateDirectory(Settings.ScreenshotPath);
                 var fileName = Path.Combine(Settings.ScreenshotPath, ApplicationInfo.ProductName + " " + DateTime.Now.ToString("yyyy-MM-dd hh-mm-ss")) + ".png";
                 SaveScreenshotToFile(Game.GraphicsDevice, fileName, false);

@@ -40,7 +40,7 @@ namespace ORTS.Common
             // Only one of these is allowed; if the INI file exists, we use that, otherwise we use the registry.
             RegistryKey = DefaultRegistryKey;
             SettingsFilePath = Path.Combine(ApplicationInfo.ProcessDirectory, DefaultSettingsFileName);
-            if (File.Exists(SettingsFilePath))
+            if (OrtsPath.FileExists(SettingsFilePath))
             {
                 RegistryKey = null;
             }

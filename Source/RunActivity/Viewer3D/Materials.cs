@@ -101,12 +101,12 @@ namespace Orts.Viewer3D
                         {
                             var dds = Path.ChangeExtension(depthPath, ".dds");
                             var ace = Path.ChangeExtension(depthPath, ".ace");
-                            if (File.Exists(dds))
+                            if (OrtsPath.FileExists(dds))
                             {
                                 DDSLib.DDSFromFile(dds, GraphicsDevice, true, out Texture2D texture);
                                 return Textures[textureKey] = texture;
                             }
-                            if (File.Exists(ace))
+                            if (OrtsPath.FileExists(ace))
                             {
                                 return Textures[textureKey] = Formats.Msts.AceFile.Texture2DFromFile(GraphicsDevice, ace);
                             }
@@ -152,7 +152,7 @@ namespace Orts.Viewer3D
         /// <returns>The <see cref="Texture2D"/> created from the given <paramref name="path"/> or a missing placeholder.</returns>
         public static Texture2D LoadInternal(GraphicsDevice graphicsDevice, string path)
         {
-            if (!File.Exists(path))
+            if (!OrtsPath.FileExists(path))
             {
                 Trace.TraceError("Missing internal file: {0}", path);
                 return GetInternalMissingTexture(graphicsDevice);
@@ -183,7 +183,7 @@ namespace Orts.Viewer3D
             path = path.ToLowerInvariant();
             var ext = Path.GetExtension(path);
 
-            using (var stream = File.OpenRead(path))
+            using (var stream = File.OpenRead(OrtsPath.Resolve(path)))
             {
                 if (ext == ".bmp" || ext == ".png")
                 {
@@ -309,12 +309,12 @@ namespace Orts.Viewer3D
             var microtexPath = OrtsPath.Combine(viewer.Simulator.RoutePath, "TERRTEX", "microtex");
             try
             {
-                if (File.Exists(microtexPath + ".dds"))
+                if (OrtsPath.FileExists(microtexPath + ".dds"))
                 {
                     DDSLib.DDSFromFile(microtexPath + ".dds", viewer.GraphicsDevice, true, out Texture2D microtex);
                     SceneryShader.OverlayTexture = microtex;
                 }
-                else if (File.Exists(microtexPath + ".ace"))
+                else if (OrtsPath.FileExists(microtexPath + ".ace"))
                 {
                     SceneryShader.OverlayTexture = Formats.Msts.AceFile.Texture2DFromFile(viewer.GraphicsDevice, microtexPath + ".ace");
                 }
