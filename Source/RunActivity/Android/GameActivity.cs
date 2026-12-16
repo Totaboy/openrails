@@ -61,9 +61,10 @@ namespace Orts.Droid
                 var arguments = Intent?.GetStringArrayExtra(ExtraArguments) ?? new string[0];
 
                 // The desktop entry point passes command line options separately from the data
-                // arguments; options are all tokens starting with '-' or '/'.
+                // arguments; options are all tokens starting with '-' or a bare '/switch'
+                // (absolute Unix paths start with '/' as well and are data, not options).
                 var options = arguments
-                    .Where(a => a.StartsWith("-") || a.StartsWith("/"))
+                    .Where(a => a.StartsWith("-") || (a.StartsWith("/") && a.IndexOf('/', 1) < 0))
                     .Select(a => a.Substring(1));
                 var settings = new UserSettings(options);
 

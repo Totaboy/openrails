@@ -188,10 +188,10 @@ namespace Orts.Viewer3D.Processes
             Acttype = acttype;
 
             // Collect all non-action options.
-            var options = args.Where(a => (a.StartsWith("-") || a.StartsWith("/")) && !actions.Contains(a.Substring(1)) && !acttype.Contains(a.Substring(1))).Select(a => a.Substring(1)).ToArray();
+            var options = args.Where(a => IsOption(a) && !actions.Contains(a.Substring(1)) && !acttype.Contains(a.Substring(1))).Select(a => a.Substring(1)).ToArray();
 
             // Collect all non-options as data.
-            var data = args.Where(a => !a.StartsWith("-") && !a.StartsWith("/")).ToArray();
+            var data = args.Where(a => !IsOption(a)).ToArray();
 
             // No action, check for data; for now assume any data is good data.
             if (action.Length == 0 && data.Length > 0)
@@ -948,7 +948,7 @@ namespace Orts.Viewer3D.Processes
             // We hash together all the appropriate arguments to the program as the key for the loading cache file.
             // Arguments without a '.' in them and those starting '/' are ignored, since they are explore activity
             // configuration (time, season, etc.) or flags like /test which we don't want to change on.
-            LoadingDataKey = String.Join(" ", args.Where(a => a.Contains('.') && !a.StartsWith("-") && !a.StartsWith("/"))).ToLowerInvariant();
+            LoadingDataKey = String.Join(" ", args.Where(a => a.Contains('.') && !IsOption(a))).ToLowerInvariant();
             LoadingDataFilePath = settings.GetCacheFilePath("Load", LoadingDataKey);
 
             var loadingTime = 0;
@@ -1078,6 +1078,28 @@ namespace Orts.Viewer3D.Processes
         {
             if (logFileName.Length == 0) return;
             File.Copy(logFileName, toFile, true);
+        }
+
+        /// <summary>
+        /// Returns true when an argument is a command line switch such as "-start" or
+        /// "/activity". On non Windows hosts absolute paths also begin with '/', so a
+        /// token that looks like an existing file or contains another separator is data.
+        /// </summary>
+        static bool IsOption(string argument)
+        {
+            if (string.IsNullOrEmpty(argument))
+                return false;
+            if (argument[0] == '-')
+                return true;
+            if (argument[0] != '/')
+                return false;
+#if WINDOWS
+            return true;
+#else
+            return argument.IndexOf('/', 1) < 0
+                && !OrtsPath.FileExists(argument)
+                && !OrtsPath.DirectoryExists(argument);
+#endif
         }
 
         void InitSimulator(UserSettings settings, string[] args, string mode)
