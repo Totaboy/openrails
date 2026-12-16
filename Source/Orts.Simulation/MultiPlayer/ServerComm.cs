@@ -31,11 +31,18 @@ namespace Orts.MultiPlayer
 		public void Stop()
 		{
 			tcpListener.Stop();
+#if WINDOWS
 			listenThread.Abort();
 			foreach (OnlinePlayer p in Server.Players)
 			{
 				p.thread.Abort();
 			}
+#else
+			foreach (OnlinePlayer p in Server.Players)
+			{
+				p.Client?.Close();
+			}
+#endif
 		}
 
 		public ServerComm(Server s, int port)

@@ -43,7 +43,9 @@ namespace Orts.MultiPlayer
 			try
 			{
 				client.Close();
+#if WINDOWS
 				listenThread.Abort();
+#endif
 			}
 			catch (Exception) { }
 		}
@@ -129,7 +131,11 @@ namespace Orts.MultiPlayer
                         MPManager.Simulator.Confirmer.Error(MPManager.Catalog.GetString("Connection to the server is lost, will play as single mode"));
                     MPManager.Client = null;
 					tcpClient.Close();
+#if WINDOWS
 					listenThread.Abort();
+#else
+					break;
+#endif
 				}
 				catch (Exception e)
 				{
@@ -158,7 +164,9 @@ namespace Orts.MultiPlayer
 
             MPManager.Client = null;
 			tcpClient.Close();
+#if WINDOWS
 			listenThread.Abort();
+#endif
 		}
 
 		private object lockObj = new object();

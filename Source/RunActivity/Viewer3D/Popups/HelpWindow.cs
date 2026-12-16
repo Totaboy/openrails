@@ -1021,7 +1021,9 @@ namespace Orts.Viewer3D.Popups
             {
                 lDebriefEvalFile = true;
                 wDbfEval.Close();
+#if WINDOWS
                 System.Diagnostics.Process.Start("notepad.exe", Program.EvaluationFilename);    //Show debrief eval file
+#endif
             }
         }
 
