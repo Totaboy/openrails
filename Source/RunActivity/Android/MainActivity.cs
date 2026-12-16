@@ -31,6 +31,8 @@ using Android.Widget;
 using ORTS.Common.Platform;
 using ORTS.Settings;
 using MenuActivity = ORTS.Menu.Activity;
+using ExploreActivity = ORTS.Menu.ExploreActivity;
+using DefaultExploreActivity = ORTS.Menu.DefaultExploreActivity;
 using MenuConsist = ORTS.Menu.Consist;
 using MenuFolder = ORTS.Menu.Folder;
 using MenuPath = ORTS.Menu.Path;
