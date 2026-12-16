@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using System.Diagnostics;
 using System.IO;
 
@@ -26,7 +27,7 @@ namespace Orts.Common
         //<CJComment> Cleaner to use GetFileFromFolders() instead, but not sure how to test this. </CJComment>
         public static string FindTrainCarPlugin( string initialFolder, string filename )
         {
-            string dllPath = Path.Combine(initialFolder, filename);  // search in trainset folder
+            string dllPath = OrtsPath.Combine(initialFolder, filename);  // search in trainset folder
             if (File.Exists(dllPath))
                 return dllPath;
             string rootFolder = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(initialFolder))), "OpenRails");
@@ -60,7 +61,7 @@ namespace Orts.Common
             {
                 if (path != null)
                 {
-                    var fullPath = Path.Combine(path, branch);
+                    var fullPath = OrtsPath.Combine(path, branch);
                     if (File.Exists(fullPath))
                         return fullPath;
                 }

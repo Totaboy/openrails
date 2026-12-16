@@ -799,7 +799,7 @@ namespace Orts.Simulation.AIs
                     break;
                 }
             }
-            ServiceFile srvFile = new ServiceFile(Simulator.RoutePath + @"\SERVICES\" + sd.Name + ".SRV"); // Read service file
+            ServiceFile srvFile = new ServiceFile(OrtsPath.Combine(Simulator.RoutePath, "SERVICES", sd.Name + ".SRV")); // Read service file
             AITrain train = CreateAITrainDetail(sd, trfDef, srvFile, isTimetableMode, false);
             if (train != null)
             {
@@ -818,9 +818,9 @@ namespace Orts.Simulation.AIs
         public AITrain CreateAITrainDetail(Service_Definition sd, Traffic_Service_Definition trfDef, ServiceFile srvFile, bool isTimetableMode, bool isInitialPlayerTrain)
         {
             // Read consist file
-            string consistFileName = Simulator.BasePath + @"\TRAINS\CONSISTS\" + srvFile.Train_Config + ".CON";
+            string consistFileName = OrtsPath.Combine(Simulator.BasePath, "TRAINS", "CONSISTS", srvFile.Train_Config + ".CON");
             ConsistFile conFile = new ConsistFile(consistFileName);
-            string pathFileName = Simulator.RoutePath + @"\PATHS\" + srvFile.PathID + ".PAT";
+            string pathFileName = OrtsPath.Combine(Simulator.RoutePath, "PATHS", srvFile.PathID + ".PAT");
 
             // Patch Placingproblem - JeroenP
 #if ACTIVITY_EDITOR
@@ -865,15 +865,15 @@ namespace Orts.Simulation.AIs
             foreach (Wagon wagon in conFile.Train.TrainCfg.WagonList)
             {
 
-                string wagonFolder = Simulator.BasePath + @"\trains\trainset\" + wagon.Folder;
-                string wagonFilePath = wagonFolder + @"\" + wagon.Name + ".wag";
+                string wagonFolder = OrtsPath.Combine(Simulator.BasePath, "trains", "trainset", wagon.Folder);
+                string wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".wag");
                 ;
                 if (wagon.IsEngine)
                     wagonFilePath = Path.ChangeExtension(wagonFilePath, ".eng");
                 else if (wagon.IsEOT)
                 {
-                    wagonFolder = Simulator.BasePath + @"\trains\orts_eot\" + wagon.Folder;
-                    wagonFilePath = wagonFolder + @"\" + wagon.Name + ".eot";
+                    wagonFolder = OrtsPath.Combine(Simulator.BasePath, "trains", "orts_eot", wagon.Folder);
+                    wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".eot");
                 }
 
                 if (!File.Exists(wagonFilePath))

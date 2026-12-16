@@ -306,7 +306,7 @@ namespace Orts.Viewer3D
             PopupWindowShader = new PopupWindowShader(viewer, viewer.RenderProcess.GraphicsDevice);
             PrecipitationShader = new PrecipitationShader(viewer.RenderProcess.GraphicsDevice);
             SceneryShader = new SceneryShader(viewer.RenderProcess.GraphicsDevice);
-            var microtexPath = viewer.Simulator.RoutePath + @"\TERRTEX\microtex";
+            var microtexPath = OrtsPath.Combine(viewer.Simulator.RoutePath, "TERRTEX", "microtex");
             try
             {
                 if (File.Exists(microtexPath + ".dds"))
@@ -335,9 +335,9 @@ namespace Orts.Viewer3D
             MissingTexture = SharedTextureManager.GetInternalMissingTexture(viewer.RenderProcess.GraphicsDevice);
 
             // Managing default snow textures
-            var defaultSnowTexturePath = viewer.Simulator.RoutePath + @"\TERRTEX\SNOW\ORTSDefaultSnow.ace";
+            var defaultSnowTexturePath = OrtsPath.Combine(viewer.Simulator.RoutePath, "TERRTEX", "SNOW", "ORTSDefaultSnow.ace");
             DefaultSnowTexture = Viewer.TextureManager.Get(defaultSnowTexturePath);
-            var defaultDMSnowTexturePath = viewer.Simulator.RoutePath + @"\TERRTEX\SNOW\ORTSDefaultDMSnow.ace";
+            var defaultDMSnowTexturePath = OrtsPath.Combine(viewer.Simulator.RoutePath, "TERRTEX", "SNOW", "ORTSDefaultDMSnow.ace");
             DefaultDMSnowTexture = Viewer.TextureManager.Get(defaultDMSnowTexturePath);
 
         }
@@ -777,7 +777,7 @@ namespace Orts.Viewer3D
             NightTexture = SharedMaterialManager.MissingTexture;
             // <CSComment> if "trainset" is in the path (true for night textures for 3DCabs) deferred load of night textures is disabled 
             if (!String.IsNullOrEmpty(texturePath) && (Options & SceneryMaterialOptions.NightTexture) != 0 && ((!viewer.IsDaytime && !viewer.IsNighttime)
-                || TexturePath.Contains(@"\trainset\")))
+                || OrtsPath.Normalize(TexturePath).Contains(OrtsPath.Normalize(@"\trainset\"))))
             {
                 var nightTexturePath = Helpers.GetNightTextureFile(Viewer.Simulator, texturePath);
                 if (!String.IsNullOrEmpty(nightTexturePath))

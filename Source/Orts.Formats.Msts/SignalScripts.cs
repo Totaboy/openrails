@@ -25,6 +25,7 @@
 // #define DEBUG_PRINT_OUT
 
 using System;
+using ORTS.Common;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -253,7 +254,7 @@ namespace Orts.Formats.Msts
 
             foreach (string FileName in ScriptFiles)
             {
-                string fullName = String.Concat(RoutePath, @"\", FileName);
+                string fullName = OrtsPath.Combine(RoutePath, FileName);
                 int readLineNumber = 0;
 
 #if !DEBUG_ALLOWCRASH

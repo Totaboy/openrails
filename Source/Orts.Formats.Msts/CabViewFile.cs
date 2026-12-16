@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using Microsoft.Xna.Framework;
 using Orts.Parsers.Msts;
 using System;
@@ -44,21 +45,21 @@ namespace Orts.Formats.Msts
                         new STFReader.TokenProcessor("position", ()=>{ Locations.Add(stf.ReadVector3Block(STFReader.UNITS.None, new Vector3())); }),
                         new STFReader.TokenProcessor("direction", ()=>{ Directions.Add(stf.ReadVector3Block(STFReader.UNITS.None, new Vector3())); }),
                         new STFReader.TokenProcessor("cabviewfile", ()=>{
-                            var fileName = stf.ReadStringBlock(null);
-                            var path = Path.Combine(basePath, Path.GetDirectoryName(fileName));
+                            var fileName = OrtsPath.Normalize(stf.ReadStringBlock(null));
+                            var path = OrtsPath.Combine(basePath, Path.GetDirectoryName(fileName));
                             var name = Path.GetFileName(fileName);
 
                             // Use *Frnt1024.ace if available
                             string s = name;
                             string[] nameParts = s.Split('.');
                             string name1024 = nameParts[0] + "1024." + nameParts[1];
-                            var tstFileName1024 = Path.Combine(path, name1024);
+                            var tstFileName1024 = OrtsPath.Combine(path, name1024);
                             if (File.Exists(tstFileName1024))
                                 name = name1024;
 
-                            TwoDViews.Add(Path.Combine(path, name));
-                            NightViews.Add(Path.Combine(path, Path.Combine("NIGHT", name)));
-                            LightViews.Add(Path.Combine(path, Path.Combine("CABLIGHT", name)));
+                            TwoDViews.Add(OrtsPath.Combine(path, name));
+                            NightViews.Add(OrtsPath.Combine(path, "NIGHT", name));
+                            LightViews.Add(OrtsPath.Combine(path, "CABLIGHT", name));
                         }),
                         new STFReader.TokenProcessor("cabviewcontrols", ()=>{ CabViewControls = new CabViewControls(stf, basePath); }),
                         new STFReader.TokenProcessor("ortscabviewcontrols", ()=>{ 
@@ -532,7 +533,7 @@ namespace Orts.Formats.Msts
         }
         protected void ParseGraphic(STFReader stf, string basepath)
         {
-            ACEFile = Path.Combine(basepath, stf.ReadStringBlock(null));
+            ACEFile = OrtsPath.Combine(basepath, stf.ReadStringBlock(null));
         }
         protected void ParseStyle(STFReader stf)
         {
@@ -839,7 +840,7 @@ namespace Orts.Formats.Msts
 
         protected void ParseFireACEFile(STFReader stf, string basepath)
         {
-            FireACEFile = Path.Combine(basepath, stf.ReadStringBlock(null));
+            FireACEFile = OrtsPath.Combine(basepath, stf.ReadStringBlock(null));
         }
 
     }

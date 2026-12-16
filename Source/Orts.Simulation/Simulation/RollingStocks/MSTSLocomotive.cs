@@ -571,9 +571,10 @@ namespace Orts.Simulation.RollingStocks
                 if (cabView != null)
                 {
                     CabViewList.Add(cabView);
-                    var reverseCVFFileName = Path.Combine(
-                        Path.GetDirectoryName(CVFFileName), // Some CVF paths begin with "..\..\", so Path.GetDirectoryName() is needed.
-                        Path.GetFileNameWithoutExtension(CVFFileName) + "_rv.cvf"
+                    var normalizedCVFFileName = OrtsPath.Normalize(CVFFileName);
+                    var reverseCVFFileName = OrtsPath.Combine(
+                        Path.GetDirectoryName(normalizedCVFFileName), // Some CVF paths begin with "..\..\", so Path.GetDirectoryName() is needed.
+                        Path.GetFileNameWithoutExtension(normalizedCVFFileName) + "_rv.cvf"
                     );
 
                     {
@@ -848,8 +849,8 @@ namespace Orts.Simulation.RollingStocks
             var extendedCVF = new ExtendedCVF();
             bool noseAhead = false;
 
-            var cvfBasePath = Path.Combine(Path.GetDirectoryName(wagFilePath), "CABVIEW");
-            var cvfFilePath = Path.Combine(cvfBasePath, cvfFileName);
+            var cvfBasePath = OrtsPath.Combine(Path.GetDirectoryName(wagFilePath), "CABVIEW");
+            var cvfFilePath = OrtsPath.Combine(cvfBasePath, cvfFileName);
             if (!File.Exists(cvfFilePath))
                 return null;
 
@@ -874,13 +875,13 @@ namespace Orts.Simulation.RollingStocks
             cabViewType = ((viewPointList[0].StartDirection.Y >= 90 && viewPointList[0].StartDirection.Y <= 270)
                 || (viewPointList[0].StartDirection.Y <= -90 && viewPointList[0].StartDirection.Y >= -270)) ? CabViewType.Rear : CabViewType.Front;
             var wag = this as MSTSWagon;
-            var wagFolderSlash = Path.GetDirectoryName(wag.WagFilePath) + @"\";
+            var wagFolder = Path.GetDirectoryName(wag.WagFilePath);
             string shapeFilePath;
             bool boundingLimitsFound = false;
             ShapeDescriptorFile shapeFile = new ShapeDescriptorFile();
             if (wag.FreightShapeFileName != null)
             {
-                shapeFilePath = wagFolderSlash + wag.FreightShapeFileName;
+                shapeFilePath = OrtsPath.Combine(wagFolder, wag.FreightShapeFileName);
                 if (shapeFilePath != null && File.Exists(shapeFilePath + "d"))
                 {
                     shapeFile = new ShapeDescriptorFile(shapeFilePath + "d");
@@ -889,7 +890,7 @@ namespace Orts.Simulation.RollingStocks
             }
             if (!boundingLimitsFound)
             {
-                shapeFilePath = wagFolderSlash + wag.MainShapeFileName;
+                shapeFilePath = OrtsPath.Combine(wagFolder, wag.MainShapeFileName);
                 if (shapeFilePath != null && File.Exists(shapeFilePath + "d"))
                 {
                     shapeFile = new ShapeDescriptorFile(shapeFilePath + "d");
@@ -918,20 +919,20 @@ namespace Orts.Simulation.RollingStocks
             var extendedCVF = new ExtendedCVF();
             bool noseAhead = false;
 
-            var cab3dBasePath = Path.Combine(Path.GetDirectoryName(WagFilePath), "CABVIEW3D");
-            var shapeFilePath = Path.Combine(cab3dBasePath, Cab3DShapeFileName);
+            var cab3dBasePath = OrtsPath.Combine(Path.GetDirectoryName(WagFilePath), "CABVIEW3D");
+            var shapeFilePath = OrtsPath.Combine(cab3dBasePath, Cab3DShapeFileName);
             if (!File.Exists(shapeFilePath))
                 return null;
 
             var cvfBasePath = cab3dBasePath;
-            var cvfFilePath = Path.Combine(cvfBasePath, Path.ChangeExtension(Cab3DShapeFileName, "cvf"));
+            var cvfFilePath = OrtsPath.Combine(cvfBasePath, Path.ChangeExtension(Cab3DShapeFileName, "cvf"));
             if (!File.Exists(cvfFilePath))
             {
-                cvfFilePath = Path.Combine(cvfBasePath, CVFFileName);
+                cvfFilePath = OrtsPath.Combine(cvfBasePath, CVFFileName);
                 if (!File.Exists(cvfFilePath))
                 {
-                    cvfBasePath = Path.Combine(Path.GetDirectoryName(WagFilePath), "CABVIEW");
-                    cvfFilePath = Path.Combine(cvfBasePath, CVFFileName);
+                    cvfBasePath = OrtsPath.Combine(Path.GetDirectoryName(WagFilePath), "CABVIEW");
+                    cvfFilePath = OrtsPath.Combine(cvfBasePath, CVFFileName);
                     if (!File.Exists(cvfFilePath))
                         return null;
                 }

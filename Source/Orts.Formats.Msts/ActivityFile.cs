@@ -741,7 +741,7 @@ namespace Orts.Formats.Msts
                 new STFReader.TokenProcessor("service_definition", ()=>{ ServiceDefinitionList.Add(new Service_Definition(stf)); }),
             });
 
-            TrafficFile = new TrafficFile(Path.Combine(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(stf.FileName)), "Traffic"), Name + ".trf"));
+            TrafficFile = new TrafficFile(OrtsPath.Combine(Path.GetDirectoryName(Path.GetDirectoryName(stf.FileName)), "Traffic", Name + ".trf"));
 
         }
     }
@@ -895,7 +895,7 @@ namespace Orts.Formats.Msts
                 {
                     stf.MustMatch("(");
                     var tempString = stf.ReadString();
-                    ORTSActSoundFile =Path.Combine(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND"), tempString);
+                    ORTSActSoundFile = OrtsPath.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND", tempString);
                     try
                     {
                     ORTSActSoundFileType = (ORTSActSoundFileTypes)Enum.Parse(typeof(ORTSActSoundFileTypes), stf.ReadString());
@@ -969,7 +969,7 @@ namespace Orts.Formats.Msts
                 {
                     stf.MustMatch("(");
                     var tempString = stf.ReadString();
-                    ORTSActSoundFile =Path.Combine(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND"), tempString);
+                    ORTSActSoundFile = OrtsPath.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND", tempString);
                     try
                     {
                     ORTSActSoundFileType = (ORTSActSoundFileTypes)Enum.Parse(typeof(ORTSActSoundFileTypes), stf.ReadString());
@@ -1050,7 +1050,7 @@ namespace Orts.Formats.Msts
                 {
                     stf.MustMatch("(");
                     var tempString = stf.ReadString();
-                    ORTSActSoundFile = Path.Combine(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND"), tempString);
+                    ORTSActSoundFile = OrtsPath.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND", tempString);
                     try
                     {
                     ORTSActSoundFileType = (ORTSActSoundFileTypes)Enum.Parse(typeof(ORTSActSoundFileTypes), stf.ReadString());
@@ -1197,7 +1197,7 @@ namespace Orts.Formats.Msts
                 {
                     stf.MustMatch("(");
                     var tempString = stf.ReadString();
-                    ORTSActSoundFile =Path.Combine(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND"), tempString);
+                    ORTSActSoundFile = OrtsPath.Combine(Path.GetDirectoryName(Path.GetDirectoryName(fileName)), "SOUND", tempString);
                     try
                     {
                     ORTSActSoundFileType = (ORTSActSoundFileTypes)Enum.Parse(typeof(ORTSActSoundFileTypes), stf.ReadString());

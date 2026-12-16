@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using Orts.Formats.Msts;
 using Orts.Simulation;
 using Orts.Simulation.AIs;
@@ -143,8 +144,8 @@ namespace Orts.MultiPlayer
             }
             p.url = player.url;
             p.LeadingLocomotiveID = player.leadingID;
-            p.con = MPManager.Simulator.BasePath + "\\TRAINS\\CONSISTS\\" + player.con;
-            p.path = MPManager.Simulator.RoutePath + "\\PATHS\\" + player.path;
+            p.con = OrtsPath.Combine(MPManager.Simulator.BasePath, "TRAINS", "CONSISTS", player.con);
+            p.path = OrtsPath.Combine(MPManager.Simulator.RoutePath, "PATHS", player.path);
             Train train = new Train(MPManager.Simulator);
             train.TrainType = Train.TRAINTYPE.REMOTE;
             if (MPManager.IsServer()) //server needs to worry about correct train number

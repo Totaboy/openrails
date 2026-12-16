@@ -65,7 +65,7 @@ namespace Orts.Viewer3D.RollingStock
         {
             Locomotive = car;
 
-            string wagonFolderSlash = Path.GetDirectoryName(Locomotive.WagFilePath) + "\\";
+            string wagonFolderSlash = Path.GetDirectoryName(Locomotive.WagFilePath) + Path.DirectorySeparatorChar;
             if (Locomotive.CabSoundFileNames != null)
                 LoadCarSound(wagonFolderSlash, Locomotive.CabSoundFileNames);
 
@@ -888,11 +888,12 @@ namespace Orts.Viewer3D.RollingStock
 
             DayTextures.Add(FileName, viewer.TextureManager.Get(FileName, true));
 
-            var nightpath = Path.Combine(Path.Combine(Path.GetDirectoryName(FileName), "night"), Path.GetFileName(FileName));
+            var normalizedFileName = OrtsPath.Normalize(FileName);
+            var nightpath = OrtsPath.Combine(Path.GetDirectoryName(normalizedFileName), "night", Path.GetFileName(normalizedFileName));
             NightTextures.Add(FileName, viewer.TextureManager.Get(nightpath));
 
-            var lightdirectory = Path.Combine(Path.GetDirectoryName(FileName), "cablight");
-            var lightpath = Path.Combine(lightdirectory, Path.GetFileName(FileName));
+            var lightdirectory = OrtsPath.Combine(Path.GetDirectoryName(normalizedFileName), "cablight");
+            var lightpath = OrtsPath.Combine(lightdirectory, Path.GetFileName(normalizedFileName));
             var lightTexture = viewer.TextureManager.Get(lightpath);
             LightTextures.Add(FileName, lightTexture);
             return Directory.Exists(lightdirectory);
@@ -3410,8 +3411,8 @@ namespace Orts.Viewer3D.RollingStock
                         default:
                             if (!locoViewer.ThreeDimentionCabRenderer.ControlMap.TryGetValue(key, out style))
                             {
-                                var cvfBasePath = Path.Combine(Path.GetDirectoryName(Locomotive.WagFilePath), "CABVIEW");
-                                var cvfFilePath = Path.Combine(cvfBasePath, Locomotive.CVFFileName);
+                                var cvfBasePath = OrtsPath.Combine(Path.GetDirectoryName(Locomotive.WagFilePath), "CABVIEW");
+                                var cvfFilePath = OrtsPath.Combine(cvfBasePath, Locomotive.CVFFileName);
                                 Trace.TraceWarning($"Cabview control {cvcName} has not been defined in CVF file {cvfFilePath}");
                             }
                             break;
@@ -3810,7 +3811,7 @@ namespace Orts.Viewer3D.RollingStock
         Material FindMaterial(bool Alert)
         {
             string imageName = "";
-            string globalText = Viewer.Simulator.BasePath + @"\GLOBAL\TEXTURES\";
+            string globalText = OrtsPath.Combine(Viewer.Simulator.BasePath, "GLOBAL", "TEXTURES") + Path.DirectorySeparatorChar;
             CABViewControlTypes controltype = CVFR.GetControlType().Type;
             Material material = null;
 
@@ -3851,13 +3852,13 @@ namespace Orts.Viewer3D.RollingStock
             }
             else
             {
-                if (!File.Exists(TrainCarShape.SharedShape.ReferencePath + @"\" + imageName))
+                if (!File.Exists(OrtsPath.Combine(TrainCarShape.SharedShape.ReferencePath, imageName)))
                 {
                     Trace.TraceInformation("Ignored missing " + imageName + " using default. You can copy the " + imageName + " from OR\'s AddOns folder to " + globalText +
                         ", or place it under " + TrainCarShape.SharedShape.ReferencePath);
                     material = Viewer.MaterialManager.Load("Scenery", Helpers.GetTextureFile(Viewer.Simulator, Helpers.TextureFlags.None, globalText, imageName), (int)(options), 0);
                 }
-                else material = Viewer.MaterialManager.Load("Scenery", Helpers.GetTextureFile(Viewer.Simulator, Helpers.TextureFlags.None, TrainCarShape.SharedShape.ReferencePath + @"\", imageName), (int)(options), 0);
+                else material = Viewer.MaterialManager.Load("Scenery", Helpers.GetTextureFile(Viewer.Simulator, Helpers.TextureFlags.None, TrainCarShape.SharedShape.ReferencePath, imageName), (int)(options), 0);
             }
 
             return material;

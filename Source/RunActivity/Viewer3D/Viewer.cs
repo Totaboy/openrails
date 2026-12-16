@@ -349,21 +349,21 @@ namespace Orts.Viewer3D
 
             string ORfilepath = System.IO.Path.Combine(Simulator.RoutePath, "OpenRails");
             ContentPath = Game.ContentPath;
-            ENVFile = new EnvironmentFile(Simulator.RoutePath + @"\ENVFILES\" + Simulator.TRK.Tr_RouteFile.Environment.ENVFileName(Simulator.Season, Simulator.WeatherType));
+            ENVFile = new EnvironmentFile(OrtsPath.Combine(Simulator.RoutePath, "ENVFILES", Simulator.TRK.Tr_RouteFile.Environment.ENVFileName(Simulator.Season, Simulator.WeatherType)));
 
-            if (File.Exists(ORfilepath + @"\sigcfg.dat"))
+            if (File.Exists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
             {
-                SIGCFG = new SignalConfigurationFile(ORfilepath + @"\sigcfg.dat", true);
+                SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(ORfilepath, "sigcfg.dat"), true);
             }
             else
             {
-                SIGCFG = new SignalConfigurationFile(Simulator.RoutePath + @"\sigcfg.dat", false);
+                SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(Simulator.RoutePath, "sigcfg.dat"), false);
             }
 
-            TrackTypes = new TrackTypesFile(Simulator.RoutePath + @"\TTYPE.DAT");
+            TrackTypes = new TrackTypesFile(OrtsPath.Combine(Simulator.RoutePath, "TTYPE.DAT"));
 
-            Tiles = new TileManager(Simulator.RoutePath + @"\TILES\", false);
-            LoTiles = new TileManager(Simulator.RoutePath + @"\LO_TILES\", true);
+            Tiles = new TileManager(OrtsPath.Combine(Simulator.RoutePath, "TILES") + Path.DirectorySeparatorChar, false);
+            LoTiles = new TileManager(OrtsPath.Combine(Simulator.RoutePath, "LO_TILES") + Path.DirectorySeparatorChar, true);
             MilepostUnitsMetric = Simulator.TRK.Tr_RouteFile.MilepostUnitsMetric;
 
             Simulator.AllowedSpeedRaised += (object sender, EventArgs e) =>
@@ -385,10 +385,10 @@ namespace Orts.Viewer3D
             // so it is opened only in activity mode
             if (Simulator.ActivityRun != null && Simulator.Activity.Tr_Activity.Tr_Activity_File.ActivityRestrictedSpeedZones != null)
             {
-                var speedpostDatFile = Simulator.RoutePath + @"\speedpost.dat";
+                var speedpostDatFile = OrtsPath.Combine(Simulator.RoutePath, "speedpost.dat");
                 if (File.Exists(speedpostDatFile))
                 {
-                    SpeedpostDatFile = new SpeedpostDatFile(Simulator.RoutePath + @"\speedpost.dat", Simulator.RoutePath + @"\shapes\");
+                    SpeedpostDatFile = new SpeedpostDatFile(speedpostDatFile, OrtsPath.Combine(Simulator.RoutePath, "shapes") + Path.DirectorySeparatorChar);
                 }
             }
 
@@ -945,7 +945,7 @@ namespace Orts.Viewer3D
 
         private void LoadDefectCarSound(TrainCar car, string filename)
         {
-            var smsFilePath = Simulator.BasePath + @"\sound\" + filename;
+            var smsFilePath = OrtsPath.Combine(Simulator.BasePath, "sound", filename);
             if (!File.Exists(smsFilePath))
             {
                 Trace.TraceWarning("Cannot find defect car sound file {0}", filename);

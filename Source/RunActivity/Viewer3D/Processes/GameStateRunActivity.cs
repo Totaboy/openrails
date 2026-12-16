@@ -1574,7 +1574,7 @@ namespace Orts.Viewer3D.Processes
                     loadingScreen = loadingScreenWide == null ? loadingScreen : loadingScreenWide;
                 }
                 loadingScreen = loadingScreen == null ? defaultScreen : loadingScreen;
-                var path = Path.Combine(Simulator.RoutePath, loadingScreen);
+                var path = ORTS.Common.OrtsPath.Combine(Simulator.RoutePath, loadingScreen);
                 if (Path.GetExtension(path) == ".dds" && File.Exists(path))
                 {
                     DDSLib.DDSFromFile(path, gd, true, out texture);
@@ -1593,7 +1593,7 @@ namespace Orts.Viewer3D.Processes
                     }
                     else
                     {
-                        path = Path.Combine(Simulator.RoutePath, defaultScreen);
+                        path = ORTS.Common.OrtsPath.Combine(Simulator.RoutePath, defaultScreen);
                         if (File.Exists(path))
                         {
                             texture = Orts.Formats.Msts.AceFile.Texture2DFromFile(gd, path);

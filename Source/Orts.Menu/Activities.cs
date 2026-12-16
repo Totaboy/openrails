@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using System.Collections.Generic;
 using System.IO;
 using GNU.Gettext;
@@ -56,7 +57,7 @@ namespace ORTS.Menu
                 try
                 {
                     var actFile = new ActivityFile(filePath);
-                    var srvFile = new ServiceFile(System.IO.Path.Combine(System.IO.Path.Combine(route.Path, "SERVICES"), actFile.Tr_Activity.Tr_Activity_File.Player_Service_Definition.Name + ".srv"));
+                    var srvFile = new ServiceFile(OrtsPath.Combine(route.Path, "SERVICES", actFile.Tr_Activity.Tr_Activity_File.Player_Service_Definition.Name + ".srv"));
                     // ITR activities are excluded.
                     if (actFile.Tr_Activity.Tr_Activity_Header.RouteID.ToUpper() == route.RouteID.ToUpper())
                     {
@@ -69,8 +70,8 @@ namespace ORTS.Menu
                         Weather = actFile.Tr_Activity.Tr_Activity_Header.Weather;
                         Difficulty = actFile.Tr_Activity.Tr_Activity_Header.Difficulty;
                         Duration = actFile.Tr_Activity.Tr_Activity_Header.Duration;
-                        Consist = new Consist(System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(folder.Path, "TRAINS"), "CONSISTS"), srvFile.Train_Config + ".con"), folder);
-                        Path = new Path(System.IO.Path.Combine(System.IO.Path.Combine(route.Path, "PATHS"), srvFile.PathID + ".pat"));
+                        Consist = new Consist(OrtsPath.Combine(folder.Path, "TRAINS", "CONSISTS", srvFile.Train_Config + ".con"), folder);
+                        Path = new Path(OrtsPath.Combine(route.Path, "PATHS", srvFile.PathID + ".pat"));
                         if (!Path.IsPlayerPath)
                         {
                             // Not nice to throw an error now. Error was originally thrown by new Path(...);

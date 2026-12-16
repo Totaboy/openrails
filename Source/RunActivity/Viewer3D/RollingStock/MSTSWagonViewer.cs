@@ -115,8 +115,8 @@ namespace Orts.Viewer3D.RollingStock
             : base(viewer, car)
         {
             
-            string steamTexture = viewer.Simulator.BasePath + @"\GLOBAL\TEXTURES\smokemain.ace";
-            string dieselTexture = viewer.Simulator.BasePath + @"\GLOBAL\TEXTURES\dieselsmoke.ace";
+            string steamTexture = OrtsPath.Combine(viewer.Simulator.BasePath, "GLOBAL", "TEXTURES", "smokemain.ace");
+            string dieselTexture = OrtsPath.Combine(viewer.Simulator.BasePath, "GLOBAL", "TEXTURES", "dieselsmoke.ace");
 
             // Particle Drawers called in Wagon so that wagons can also have steam effects.
             ParticleDrawers = (
@@ -243,10 +243,10 @@ namespace Orts.Viewer3D.RollingStock
 
             }
 
-            var wagonFolderSlash = Path.GetDirectoryName(car.WagFilePath) + @"\";
+            var wagonFolderSlash = Path.GetDirectoryName(car.WagFilePath) + Path.DirectorySeparatorChar;
 
             TrainCarShape = car.MainShapeFileName != string.Empty
-                ? new PoseableShape(viewer, wagonFolderSlash + car.MainShapeFileName + '\0' + wagonFolderSlash, car.WorldPosition, ShapeFlags.ShadowCaster)
+                ? new PoseableShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.MainShapeFileName) + '\0' + wagonFolderSlash, car.WorldPosition, ShapeFlags.ShadowCaster)
                 : new PoseableShape(viewer, null, car.WorldPosition);
 
             // This insection initialises the MSTS style freight animation - can either be for a coal load, which will adjust with usage, or a static animation, such as additional shape.
@@ -254,7 +254,7 @@ namespace Orts.Viewer3D.RollingStock
             {
                 
                 car.HasFreightAnim = true;
-                FreightShape = new AnimatedShape(viewer, wagonFolderSlash + car.FreightShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                FreightShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.FreightShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
 
                 // Reproducing MSTS "bug" of not allowing tender animation in case both minLevel and maxLevel are 0 or maxLevel <  minLevel 
                 // Applies to both a standard tender locomotive or a tank locomotive (where coal load is on same "wagon" as the locomotive -  for the coal load on a tender or tank locomotive - in operation it will raise or lower with caol usage
@@ -276,49 +276,49 @@ namespace Orts.Viewer3D.RollingStock
             // Initialise Coupler shapes 
             if (car.FrontCoupler.Closed.ShapeFileName != null)
             {
-                FrontCouplerShape = new AnimatedShape(viewer, wagonFolderSlash + car.FrontCoupler.Closed.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                FrontCouplerShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.FrontCoupler.Closed.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             if (car.FrontCoupler.Open.ShapeFileName != null)
             {
-                FrontCouplerOpenShape = new AnimatedShape(viewer, wagonFolderSlash + car.FrontCoupler.Open.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                FrontCouplerOpenShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.FrontCoupler.Open.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             if (car.RearCoupler.Closed.ShapeFileName != null)
             {
-                RearCouplerShape = new AnimatedShape(viewer, wagonFolderSlash + car.RearCoupler.Closed.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                RearCouplerShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.RearCoupler.Closed.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             if (car.RearCoupler.Open.ShapeFileName != null)
             {
-                RearCouplerOpenShape = new AnimatedShape(viewer, wagonFolderSlash + car.RearCoupler.Open.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                RearCouplerOpenShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.RearCoupler.Open.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             // Initialise air hose shapes
 
             if (car.FrontAirHose.Connected.ShapeFileName != null)
             {
-                FrontAirHoseShape = new AnimatedShape(viewer, wagonFolderSlash + car.FrontAirHose.Connected.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                FrontAirHoseShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.FrontAirHose.Connected.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             if (car.FrontAirHose.Disconnected.ShapeFileName != null)
             {
-                FrontAirHoseDisconnectedShape = new AnimatedShape(viewer, wagonFolderSlash + car.FrontAirHose.Disconnected.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                FrontAirHoseDisconnectedShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.FrontAirHose.Disconnected.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             if (car.RearAirHose.Connected.ShapeFileName != null)
             {
-                RearAirHoseShape = new AnimatedShape(viewer, wagonFolderSlash + car.RearAirHose.Connected.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                RearAirHoseShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.RearAirHose.Connected.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
             if (car.RearAirHose.Disconnected.ShapeFileName != null)
             {
-                RearAirHoseDisconnectedShape = new AnimatedShape(viewer, wagonFolderSlash + car.RearAirHose.Disconnected.ShapeFileName + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
+                RearAirHoseDisconnectedShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.RearAirHose.Disconnected.ShapeFileName) + '\0' + wagonFolderSlash, new WorldPosition(car.WorldPosition), ShapeFlags.ShadowCaster);
             }
 
 
             if (car.InteriorShapeFileName != null)
-                InteriorShape = new AnimatedShape(viewer, wagonFolderSlash + car.InteriorShapeFileName + '\0' + wagonFolderSlash, car.WorldPosition, ShapeFlags.Interior, 30.0f);
+                InteriorShape = new AnimatedShape(viewer, OrtsPath.Combine(wagonFolderSlash, car.InteriorShapeFileName) + '\0' + wagonFolderSlash, car.WorldPosition, ShapeFlags.Interior, 30.0f);
 
             RunningGears = new Dictionary<int,AnimatedPart>();
             for (int i=-1; i<car.LocomotiveAxles.Count; i++)
@@ -1462,9 +1462,9 @@ namespace Orts.Viewer3D.RollingStock
         {
             if (filename == null)
                 return;
-            string smsFilePath = wagonFolderSlash + @"sound\" + filename;
+            string smsFilePath = OrtsPath.Combine(wagonFolderSlash, "sound", filename);
             if (!File.Exists(smsFilePath))
-                smsFilePath = Viewer.Simulator.BasePath + @"\sound\" + filename;
+                smsFilePath = OrtsPath.Combine(Viewer.Simulator.BasePath, "sound", filename);
             if (!File.Exists(smsFilePath))
             {
                 Trace.TraceWarning("Cannot find {1} car sound file {0}", filename, wagonFolderSlash);
@@ -1531,9 +1531,9 @@ namespace Orts.Viewer3D.RollingStock
         {
             if (filename == null)
                 return;
-            string path = Viewer.Simulator.RoutePath + @"\SOUND\" + filename;
+            string path = OrtsPath.Combine(Viewer.Simulator.RoutePath, "SOUND", filename);
             if (!File.Exists(path))
-                path = Viewer.Simulator.BasePath + @"\SOUND\" + filename;
+                path = OrtsPath.Combine(Viewer.Simulator.BasePath, "SOUND", filename);
             if (!File.Exists(path))
             {
                 Trace.TraceWarning("Cannot find track sound file {0}", filename);

@@ -879,29 +879,31 @@ namespace Orts.MultiPlayer
                     engList = GetList(Simulator, type);
                 copyList = engList;
             }
-            string bestName = "Default\\default.wag"; double bestDist = 1000;
+            string bestName = OrtsPath.Combine("Default", "default.wag"); double bestDist = 1000;
 
             foreach (var item in copyList)
             {
                 var dist = Math.Abs(item.Key - length);
                 if (dist < bestDist) { bestDist = dist; bestName = item.Value; }
             }
-            return Simulator.BasePath + "\\trains\\trainset\\" + bestName;
+            return OrtsPath.Combine(Simulator.BasePath, "trains", "trainset", bestName);
         }
 
         static SortedList<double, string> GetList(Simulator simulator, char type)
         {
             string ending = "*.eng";
             if (type == 'w') ending = "*.wag";
-            string[] filePaths = Directory.GetFiles(simulator.BasePath + "\\trains\\trainset", ending, SearchOption.AllDirectories);
+            var trainsetFolder = OrtsPath.Combine(simulator.BasePath, "trains", "trainset");
+            string[] filePaths = Directory.GetFiles(trainsetFolder, ending, SearchOption.AllDirectories);
             string temp;
             List<string> allEngines = new List<string>();
             SortedList<double, string> carList = new SortedList<double, string>();
             for (var i = 0; i < filePaths.Length; i++)
             {
-                int index = filePaths[i].LastIndexOf("\\trains\\trainset\\");
-                temp = filePaths[i].Substring(index + 17);
-                if (!temp.Contains("\\")) continue;
+                var trainsetMarker = OrtsPath.Normalize(@"\trains\trainset\");
+                int index = OrtsPath.Normalize(filePaths[i]).LastIndexOf(trainsetMarker, StringComparison.OrdinalIgnoreCase);
+                temp = filePaths[i].Substring(index + trainsetMarker.Length);
+                if (!temp.Contains(Path.DirectorySeparatorChar)) continue;
                 allEngines.Add(temp);
             }
             foreach (string name in allEngines)
@@ -911,7 +913,7 @@ namespace Orts.MultiPlayer
 
                 try
                 {
-                    using (var stf = new STFReader(simulator.BasePath + "\\trains\\trainset\\" + name, false))
+                    using (var stf = new STFReader(OrtsPath.Combine(trainsetFolder, name), false))
                         stf.ParseFile(new STFReader.TokenProcessor[] {
                             new STFReader.TokenProcessor("wagon", ()=>{
                                 stf.ReadString();

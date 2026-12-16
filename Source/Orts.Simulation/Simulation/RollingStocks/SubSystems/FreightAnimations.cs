@@ -315,7 +315,7 @@ namespace Orts.Simulation.RollingStocks.SubSystems
                 }
                 else
                 {
-                    container.LoadFromContainerFile(loadFilePath, Wagon.Simulator.BasePath +@"\trains\trainset\");
+                    container.LoadFromContainerFile(loadFilePath, OrtsPath.Combine(Wagon.Simulator.BasePath, "trains", "trainset") + Path.DirectorySeparatorChar);
                     ContainerManager.LoadedContainers.Add(loadFilePath, container);
                 }
                 container.ComputeLoadWeight(loadState);
@@ -356,8 +356,8 @@ namespace Orts.Simulation.RollingStocks.SubSystems
                 {
                     foreach (var loadData in loadDataList)
                     {
-                        string loadDataFolder = Wagon.Simulator.BasePath + @"\trains\trainset\" + loadData.Folder;
-                        string loadFilePath = loadDataFolder + @"\" + loadData.Name + ".load-or";
+                        string loadDataFolder = OrtsPath.Combine(Wagon.Simulator.BasePath, "trains", "trainset", loadData.Folder);
+                        string loadFilePath = OrtsPath.Combine(loadDataFolder, loadData.Name + ".load-or");
                         if (!File.Exists(loadFilePath))
                         {
                             Trace.TraceWarning($"Ignored missing load {loadFilePath}");

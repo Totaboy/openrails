@@ -16,6 +16,7 @@
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
 using Orts.Formats.Msts;
+using ORTS.Common;
 using System.IO;
 
 namespace Orts.Formats.OR
@@ -35,28 +36,28 @@ namespace Orts.Formats.OR
             MstsPath = mstsPath;
             RoutePath = Route;
             TRK = new RouteFile(MSTS.MSTSPath.GetTRKFileName(RoutePath));
-            string routePath = Path.Combine(Route, TRK.Tr_RouteFile.FileName);
-            TDB = new TrackDatabaseFile(RoutePath + @"\" + TRK.Tr_RouteFile.FileName + ".tdb");
+            string routePath = OrtsPath.Combine(Route, TRK.Tr_RouteFile.FileName);
+            TDB = new TrackDatabaseFile(OrtsPath.Combine(RoutePath, TRK.Tr_RouteFile.FileName + ".tdb"));
 
             string ORfilepath = System.IO.Path.Combine(RoutePath, "OpenRails");
 
-            if (File.Exists(ORfilepath + @"\sigcfg.dat"))
+            if (File.Exists(OrtsPath.Combine(ORfilepath, "sigcfg.dat")))
             {
-                SIGCFG = new SignalConfigurationFile(ORfilepath + @"\sigcfg.dat", true);
+                SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(ORfilepath, "sigcfg.dat"), true);
             }
             else
             {
-                SIGCFG = new SignalConfigurationFile(RoutePath + @"\sigcfg.dat", false);
+                SIGCFG = new SignalConfigurationFile(OrtsPath.Combine(RoutePath, "sigcfg.dat"), false);
             }
 
-            if (Directory.Exists(RoutePath + @"\Openrails") && File.Exists(RoutePath + @"\Openrails\TSECTION.DAT"))
-                TSectionDat = new TrackSectionsFile(RoutePath + @"\Openrails\TSECTION.DAT");
-            else if (Directory.Exists(RoutePath + @"\GLOBAL") && File.Exists(RoutePath + @"\GLOBAL\TSECTION.DAT"))
-                TSectionDat = new TrackSectionsFile(RoutePath + @"\GLOBAL\TSECTION.DAT");
+            if (Directory.Exists(OrtsPath.Combine(RoutePath, "Openrails")) && File.Exists(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT")))
+                TSectionDat = new TrackSectionsFile(OrtsPath.Combine(RoutePath, "Openrails", "TSECTION.DAT"));
+            else if (Directory.Exists(OrtsPath.Combine(RoutePath, "GLOBAL")) && File.Exists(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT")))
+                TSectionDat = new TrackSectionsFile(OrtsPath.Combine(RoutePath, "GLOBAL", "TSECTION.DAT"));
             else
-                TSectionDat = new TrackSectionsFile(MstsPath + @"\GLOBAL\TSECTION.DAT");
-            if (File.Exists(RoutePath + @"\TSECTION.DAT"))
-                TSectionDat.AddRouteTSectionDatFile(RoutePath + @"\TSECTION.DAT");
+                TSectionDat = new TrackSectionsFile(OrtsPath.Combine(MstsPath, "GLOBAL", "TSECTION.DAT"));
+            if (File.Exists(OrtsPath.Combine(RoutePath, "TSECTION.DAT")))
+                TSectionDat.AddRouteTSectionDatFile(OrtsPath.Combine(RoutePath, "TSECTION.DAT"));
             Signals = new AESignals (this, SIGCFG);
         }
     }

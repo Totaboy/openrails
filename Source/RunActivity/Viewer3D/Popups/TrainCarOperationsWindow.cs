@@ -216,7 +216,7 @@ namespace Orts.Viewer3D.Popups
             if (Coupler == null)
             {
                 var GraphicsDeviceRender = Owner.Viewer.RenderProcess.GraphicsDevice;
-                var TrainOperationsPath = System.IO.Path.Combine(Owner.Viewer.ContentPath, "TrainOperations\\TrainOperationsMap.png");
+                var TrainOperationsPath = ORTS.Common.OrtsPath.Combine(Owner.Viewer.ContentPath, "TrainOperations", "TrainOperationsMap.png");
 
                 // TO DO: This should happen on the loader thread.
                 //                                                                        texture rectangles : X, Y, width, height

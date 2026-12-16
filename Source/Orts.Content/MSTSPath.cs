@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -124,8 +125,8 @@ namespace MSTS
         /// <returns></returns>
         public static string TrainSoundPath(string wagfilename, string soundfile)
         {
-            string trainsetSoundPath = Path.Combine(Path.GetDirectoryName(wagfilename), "SOUND", soundfile);
-            string globalSoundPath = Path.Combine(GlobalSoundFolder(), soundfile);
+            string trainsetSoundPath = OrtsPath.Combine(Path.GetDirectoryName(wagfilename), "SOUND", soundfile);
+            string globalSoundPath = OrtsPath.Combine(GlobalSoundFolder(), soundfile);
 
             return File.Exists(trainsetSoundPath) ? trainsetSoundPath : globalSoundPath;
         }
@@ -139,8 +140,8 @@ namespace MSTS
         /// <returns></returns>
         public static string SMSSoundPath(string smsfilename, string soundfile)
         {
-            string smsSoundPath = Path.Combine(Path.GetDirectoryName(smsfilename), soundfile);
-            string globalSoundPath = Path.Combine(GlobalSoundFolder(), soundfile);
+            string smsSoundPath = OrtsPath.Combine(Path.GetDirectoryName(smsfilename), soundfile);
+            string globalSoundPath = OrtsPath.Combine(GlobalSoundFolder(), soundfile);
 
             return File.Exists(smsSoundPath) ? smsSoundPath : globalSoundPath;
         }
@@ -172,12 +173,12 @@ namespace MSTS
 
         public static string GetWagPath(string name, string folder)
         {
-            return Path.Combine(TrainsetFolder(), folder, name + ".wag");
+            return OrtsPath.Combine(TrainsetFolder(), folder, name + ".wag");
         }
 
         public static string GetEngPath(string name, string folder)
         {
-            return Path.Combine(TrainsetFolder(), folder, name + ".eng");
+            return OrtsPath.Combine(TrainsetFolder(), folder, name + ".eng");
         }
 
     } // class MSTSPath

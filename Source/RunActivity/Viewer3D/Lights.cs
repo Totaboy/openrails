@@ -156,13 +156,14 @@ namespace Orts.Viewer3D
 
         string DefineFullTexturePath(string textureName, bool searchSpecificTexture = false)
         {
-            if (File.Exists(Path.Combine(Path.GetDirectoryName(Car.WagFilePath), textureName)))
-                return Path.Combine(Path.GetDirectoryName(Car.WagFilePath), textureName);
+            var carFolder = Path.GetDirectoryName(Car.WagFilePath);
+            if (File.Exists(OrtsPath.Combine(carFolder, textureName)))
+                return OrtsPath.Combine(carFolder, textureName);
             if (searchSpecificTexture)
-                Trace.TraceWarning("Could not find light graphic {0} at {1}", textureName, Path.Combine(Path.GetDirectoryName(Car.WagFilePath), textureName));
-            if (File.Exists(Path.Combine(Viewer.ContentPath, textureName)))
-                return Path.Combine(Viewer.ContentPath, textureName);
-            return Path.Combine(Viewer.ContentPath, "LightGlow.png");
+                Trace.TraceWarning("Could not find light graphic {0} at {1}", textureName, OrtsPath.Combine(carFolder, textureName));
+            if (File.Exists(OrtsPath.Combine(Viewer.ContentPath, textureName)))
+                return OrtsPath.Combine(Viewer.ContentPath, textureName);
+            return OrtsPath.Combine(Viewer.ContentPath, "LightGlow.png");
         }
 
         void UpdateActiveLightCone()

@@ -40,9 +40,11 @@ namespace Orts.Formats.Msts
             try
             {
                 // Parse the tile location out of the filename.
-                var p = filename.ToUpper().LastIndexOf("\\WORLD\\W");
-                TileX = int.Parse(filename.Substring(p + 8, 7));
-                TileZ = int.Parse(filename.Substring(p + 15, 7));
+                var normalizedName = OrtsPath.Normalize(filename).ToUpperInvariant();
+                var worldMarker = Path.DirectorySeparatorChar + "WORLD" + Path.DirectorySeparatorChar + "W";
+                var p = normalizedName.LastIndexOf(worldMarker, StringComparison.Ordinal);
+                TileX = int.Parse(normalizedName.Substring(p + 8, 7));
+                TileZ = int.Parse(normalizedName.Substring(p + 15, 7));
 
                 using (var sbr = SBR.Open(filename))
                 {

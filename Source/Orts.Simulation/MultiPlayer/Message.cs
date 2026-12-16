@@ -330,15 +330,17 @@ namespace Orts.MultiPlayer
                 url = areas[6].Trim();
                 ParseTrainCars(areas[7].Trim());
                 leadingID = areas[1].Trim();
-                int index = path.LastIndexOf("\\PATHS\\", StringComparison.OrdinalIgnoreCase);
+                var pathsMarker = OrtsPath.Normalize(@"\PATHS\");
+                var consistsMarker = OrtsPath.Normalize(@"\CONSISTS\");
+                int index = OrtsPath.Normalize(path).LastIndexOf(pathsMarker, StringComparison.OrdinalIgnoreCase);
                 if (index > 0)
                 {
-                    path = path.Remove(0, index + 7);
+                    path = path.Remove(0, index + pathsMarker.Length);
                 }
-                index = con.LastIndexOf("\\CONSISTS\\", StringComparison.OrdinalIgnoreCase);
+                index = OrtsPath.Normalize(con).LastIndexOf(consistsMarker, StringComparison.OrdinalIgnoreCase);
                 if (index > 0)
                 {
-                    con = con.Remove(0, index + 10);
+                    con = con.Remove(0, index + consistsMarker.Length);
                 }
                 if (areas.Length >= 9) { version = int.Parse(areas[8]); }
                 if (areas.Length >= 10)
@@ -386,15 +388,17 @@ namespace Orts.MultiPlayer
         {
             url = avatar;
             route = MPManager.Simulator.RoutePathName;
-            int index = p.LastIndexOf("\\PATHS\\", StringComparison.OrdinalIgnoreCase);
+            var pathsMarker = OrtsPath.Normalize(@"\PATHS\");
+            var consistsMarker = OrtsPath.Normalize(@"\CONSISTS\");
+            int index = OrtsPath.Normalize(p).LastIndexOf(pathsMarker, StringComparison.OrdinalIgnoreCase);
             if (index > 0)
             {
-                p = p.Remove(0, index + 7);
+                p = p.Remove(0, index + pathsMarker.Length);
             }
-            index = c.LastIndexOf("\\CONSISTS\\", StringComparison.OrdinalIgnoreCase);
+            index = OrtsPath.Normalize(c).LastIndexOf(consistsMarker, StringComparison.OrdinalIgnoreCase);
             if (index > 0)
             {
-                c = c.Remove(0, index + 10);
+                c = c.Remove(0, index + consistsMarker.Length);
             }
             user = n; code = cd; con = c; path = p;
             if (t != null)
@@ -448,9 +452,10 @@ namespace Orts.MultiPlayer
             for (var i = 0; i < cars.Length; i++)
             {
                 var c = cars[i];
-                var index = c.LastIndexOf("\\trains\\trainset\\", StringComparison.OrdinalIgnoreCase); 
+                var trainsetMarker = OrtsPath.Normalize(@"\trains\trainset\");
+                var index = OrtsPath.Normalize(c).LastIndexOf(trainsetMarker, StringComparison.OrdinalIgnoreCase);
                 {
-                    c = c.Remove(0, index + 17);
+                    c = c.Remove(0, index + trainsetMarker.Length);
                 }//c: wagon path without folder name
 
                 tmp += "\"" + c + "\"" + " " + ids[i] + "\n" + flipped[i] + "\n" + lengths[i] + "\n" + fadiscretes[i] + "\t";
@@ -1439,7 +1444,7 @@ namespace Orts.MultiPlayer
             for (var i = 0; i < cars.Length; i++)
             {
                 var c = cars[i];
-                var index = c.LastIndexOf("\\trains\\trainset\\", StringComparison.OrdinalIgnoreCase);
+                var index = OrtsPath.Normalize(c).LastIndexOf(OrtsPath.Normalize(@"\trains\trainset\"), StringComparison.OrdinalIgnoreCase);
                 if (index > 0)
                 {
                     c = c.Remove(0, index + 17);
@@ -1710,7 +1715,7 @@ namespace Orts.MultiPlayer
             for (var i = 0; i < cars.Length; i++)
             {
                 var c = cars[i];
-                var index = c.LastIndexOf("\\trains\\trainset\\", StringComparison.OrdinalIgnoreCase);
+                var index = OrtsPath.Normalize(c).LastIndexOf(OrtsPath.Normalize(@"\trains\trainset\"), StringComparison.OrdinalIgnoreCase);
                 if (index > 0)
                 {
                     c = c.Remove(0, index + 17);
@@ -3002,7 +3007,7 @@ namespace Orts.MultiPlayer
             for (var i = 0; i < cars.Length; i++)
             {
                 var c = cars[i];
-                var index = c.LastIndexOf("\\trains\\trainset\\", StringComparison.OrdinalIgnoreCase);
+                var index = OrtsPath.Normalize(c).LastIndexOf(OrtsPath.Normalize(@"\trains\trainset\"), StringComparison.OrdinalIgnoreCase);
                 if (index > 0)
                 {
                     c = c.Remove(0, index + 17);
@@ -3911,7 +3916,7 @@ namespace Orts.MultiPlayer
                         for (var i = 0; i < Math.Min(20, t.Cars.Count - 1); i++)
                         {
                             var c = t.Cars[i].RealWagFilePath;
-                            var index = c.LastIndexOf("\\trains\\trainset\\", StringComparison.OrdinalIgnoreCase);
+                            var index = OrtsPath.Normalize(c).LastIndexOf(OrtsPath.Normalize(@"\trains\trainset\"), StringComparison.OrdinalIgnoreCase);
                             if (index > 0)
                             {
                                 c = c.Remove(0, index + 17);
@@ -3948,7 +3953,7 @@ namespace Orts.MultiPlayer
             for (var i = 0; i < cars.Length; i++)
             {
                 var c = cars[i];
-                var index = c.LastIndexOf("\\trains\\trainset\\", StringComparison.OrdinalIgnoreCase);
+                var index = OrtsPath.Normalize(c).LastIndexOf(OrtsPath.Normalize(@"\trains\trainset\"), StringComparison.OrdinalIgnoreCase);
                 if (index > 0)
                 {
                     c = c.Remove(0, index + 17);

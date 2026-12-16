@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -107,7 +108,7 @@ namespace ORTS.Menu
         {
             Consist consist = null;
             var directory = System.IO.Path.Combine(System.IO.Path.Combine(folder.Path, "TRAINS"), "CONSISTS");
-            var file = System.IO.Path.Combine(directory, System.IO.Path.ChangeExtension(name, "con"));
+            var file = OrtsPath.Combine(directory, System.IO.Path.ChangeExtension(name, "con"));
 
             try
             {
@@ -122,7 +123,7 @@ namespace ORTS.Menu
         {
             Consist consist = null;
             var directory = System.IO.Path.Combine(System.IO.Path.Combine(folder.Path, "TRAINS"), "CONSISTS");
-            var file = System.IO.Path.Combine(directory, System.IO.Path.ChangeExtension(name, "con"));
+            var file = OrtsPath.Combine(directory, System.IO.Path.ChangeExtension(name, "con"));
 
             try
             {
@@ -137,7 +138,7 @@ namespace ORTS.Menu
         {
             foreach (var wagon in conFile.Train.TrainCfg.WagonList.Where(w => w.IsEngine))
             {
-                var filePath = System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(folder.Path, "TRAINS"), "TRAINSET"), wagon.Folder), wagon.Name + ".eng");
+                var filePath = OrtsPath.Combine(folder.Path, "TRAINS", "TRAINSET", wagon.Folder, wagon.Name + ".eng");
                 try
                 {
                     return new Locomotive(filePath);
@@ -153,7 +154,7 @@ namespace ORTS.Menu
 
             foreach (var wagon in conFile.Train.TrainCfg.WagonList.Where(w => w.IsEngine))
             {
-                var filePath = System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(folder.Path, "TRAINS"), "TRAINSET"), wagon.Folder), wagon.Name + ".eng");
+                var filePath = OrtsPath.Combine(folder.Path, "TRAINS", "TRAINSET", wagon.Folder, wagon.Name + ".eng");
                 try
                 {
                     newLocomotive = new Locomotive(filePath);

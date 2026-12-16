@@ -1153,8 +1153,8 @@ namespace Orts.Simulation.Timetables
         {
             validPath = true;
 
-            string pathDirectory = Path.Combine(simulator.RoutePath, "Paths");
-            string formedpathFilefull = Path.Combine(pathDirectory, pathstring);
+            string pathDirectory = OrtsPath.Combine(simulator.RoutePath, "Paths");
+            string formedpathFilefull = OrtsPath.Combine(pathDirectory, pathstring);
             string pathExtension = Path.GetExtension(formedpathFilefull);
 
             if (String.IsNullOrEmpty(pathExtension))
@@ -1358,8 +1358,8 @@ namespace Orts.Simulation.Timetables
 
                 string pathFilefull = ExtractPathString(pathDirectory, fileStrings[pathRow][columnIndex], ref TTTrain);
 
-                string trainsDirectory = Path.Combine(ttInfo.simulator.BasePath, "Trains");
-                string consistDirectory = Path.Combine(trainsDirectory, "Consists");
+                string trainsDirectory = OrtsPath.Combine(ttInfo.simulator.BasePath, "Trains");
+                string consistDirectory = OrtsPath.Combine(trainsDirectory, "Consists");
 
                 string consistdef = fileStrings[consistRow][columnIndex];
 
@@ -1371,7 +1371,7 @@ namespace Orts.Simulation.Timetables
                 }
 
                 List<consistInfo> consistdetails = ProcessConsistInfo(consistdef);
-                string trainsetDirectory = Path.Combine(trainsDirectory, "trainset");
+                string trainsetDirectory = OrtsPath.Combine(trainsDirectory, "trainset");
 
                 // EExtract path
                 string pathExtension = Path.GetExtension(pathFilefull);
@@ -1608,7 +1608,7 @@ namespace Orts.Simulation.Timetables
                     }
 
                     // Actual path is string [0]
-                    fullstring = Path.Combine(pathDirectory, pathCommandString[0].Trim());
+                    fullstring = OrtsPath.Combine(pathDirectory, pathCommandString[0].Trim());
                     pathCommands.RemoveAt(0);
 
                     // Process qualifiers
@@ -2352,7 +2352,7 @@ namespace Orts.Simulation.Timetables
 
                 foreach (consistInfo consistDetails in consistSets)
                 {
-                    string consistFile = Path.Combine(consistDirectory, consistDetails.consistFile);
+                    string consistFile = OrtsPath.Combine(consistDirectory, consistDetails.consistFile);
 
                     string pathExtension = Path.GetExtension(consistFile);
                     if (String.IsNullOrEmpty(pathExtension))
@@ -2454,8 +2454,8 @@ namespace Orts.Simulation.Timetables
                 // Add wagons
                 foreach (Wagon wagon in wagonList)
                 {
-                    string wagonFolder = Path.Combine(trainsDirectory, wagon.Folder);
-                    string wagonFilePath = Path.Combine(wagonFolder, wagon.Name + ".wag");
+                    string wagonFolder = OrtsPath.Combine(trainsDirectory, wagon.Folder);
+                    string wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".wag");
 
                     TrainCar car = null;
 
@@ -2463,8 +2463,8 @@ namespace Orts.Simulation.Timetables
                         wagonFilePath = Path.ChangeExtension(wagonFilePath, ".eng");
                     else if (wagon.IsEOT)
                     {
-                        wagonFolder = simulator.BasePath + @"\trains\orts_eot\" + wagon.Folder;
-                        wagonFilePath = wagonFolder + @"\" + wagon.Name + ".eot";
+                        wagonFolder = OrtsPath.Combine(simulator.BasePath, "trains", "orts_eot", wagon.Folder);
+                        wagonFilePath = OrtsPath.Combine(wagonFolder, wagon.Name + ".eot");
                     }
 
                     if (!File.Exists(wagonFilePath))
@@ -3023,8 +3023,8 @@ namespace Orts.Simulation.Timetables
                 bool loadPathNoFailure = true;
                 TTTrain formedTrain = new TTTrain(simulator, TTTrain);
 
-                string pathDirectory = Path.Combine(simulator.RoutePath, "Paths");
-                string formedpathFilefull = Path.Combine(pathDirectory, DisposeDetails.RunRoundPath);
+                string pathDirectory = OrtsPath.Combine(simulator.RoutePath, "Paths");
+                string formedpathFilefull = OrtsPath.Combine(pathDirectory, DisposeDetails.RunRoundPath);
                 string pathExtension = Path.GetExtension(formedpathFilefull);
                 if (String.IsNullOrEmpty(pathExtension))
                     formedpathFilefull = Path.ChangeExtension(formedpathFilefull, "pat");
