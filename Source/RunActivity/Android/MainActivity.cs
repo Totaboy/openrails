@@ -130,7 +130,16 @@ namespace Orts.Droid
                 Android.Util.Log.Error("OpenRails", "Unable to extract bundled content: " + ex);
             }
 
-            settings = new UserSettings(new string[0]);
+            try
+            {
+                settings = new UserSettings(new string[0]);
+            }
+            catch (Exception ex)
+            {
+                // The launcher does not depend on persisted settings; a broken or unreadable
+                // settings file must not prevent the user from picking a route.
+                Android.Util.Log.Error("OpenRails", "Unable to load user settings: " + ex);
+            }
             BuildUi();
             ReloadRoutes();
         }

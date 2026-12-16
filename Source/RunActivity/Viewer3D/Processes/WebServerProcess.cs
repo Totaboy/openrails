@@ -70,16 +70,16 @@ namespace Orts.Viewer3D.Processes
         [ThreadName("WebServer")]
         void WebServerThread()
         {
-            Profiler.SetThread();
-            Game.SetThreadLanguage();
-
-            EndPointManager.UseIpv6 = true;
             try
             {
+                Profiler.SetThread();
+                Game.SetThreadLanguage();
+
+                EndPointManager.UseIpv6 = true;
                 using (EmbedIO.WebServer server = WebServer.CreateWebServer($"http://*:{Game.Settings.WebServerPort}", myWebContentPath()))
                     server.RunAsync(StopServer.Token).Wait();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 if (ex is AggregateException aggregate && aggregate.InnerException is SocketException
                     || ex.InnerException is SocketException)

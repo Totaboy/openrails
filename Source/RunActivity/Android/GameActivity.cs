@@ -22,6 +22,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Views;
+using Android.Widget;
 using ORTS.Common.Platform;
 using ORTS.Settings;
 
@@ -55,21 +56,52 @@ namespace Orts.Droid
             // process was killed, so the platform services must be installed here too.
             PlatformServices.Current = new AndroidPlatformServices(this);
 
-            var arguments = Intent?.GetStringArrayExtra(ExtraArguments) ?? new string[0];
+            try
+            {
+                var arguments = Intent?.GetStringArrayExtra(ExtraArguments) ?? new string[0];
 
-            // The desktop entry point passes command line options separately from the data
-            // arguments; options are all tokens starting with '-' or '/'.
-            var options = arguments
-                .Where(a => a.StartsWith("-") || a.StartsWith("/"))
-                .Select(a => a.Substring(1));
-            var settings = new UserSettings(options);
+                // The desktop entry point passes command line options separately from the data
+                // arguments; options are all tokens starting with '-' or '/'.
+                var options = arguments
+                    .Where(a => a.StartsWith("-") || a.StartsWith("/"))
+                    .Select(a => a.Substring(1));
+                var settings = new UserSettings(options);
 
-            game = new Orts.Viewer3D.Processes.Game(settings);
-            game.ExitRequested += Game_ExitRequested;
-            game.PushState(new Orts.Viewer3D.Processes.GameStateRunActivity(arguments));
+                game = new Orts.Viewer3D.Processes.Game(settings);
+                game.ExitRequested += Game_ExitRequested;
+                game.PushState(new Orts.Viewer3D.Processes.GameStateRunActivity(arguments));
 
-            SetContentView((View)game.Services.GetService(typeof(View)));
-            game.Run();
+                SetContentView((View)game.Services.GetService(typeof(View)));
+                game.Run();
+            }
+            catch (Exception ex)
+            {
+                // Startup problems (settings, content or graphics device) should produce a
+                // readable message instead of closing the whole application process.
+                var message = ex.Message ?? ex.GetType().Name;
+                if (message.Length > 500)
+                    message = message.Substring(0, 500) + "...";
+                Android.Util.Log.Error("OpenRails", "Unable to start game: " + ex);
+                Toast.MakeText(this, "Open Rails could not start: " + message, ToastLength.Long)?.Show();
+
+                var failedGame = game;
+                game = null;
+                if (failedGame != null)
+                {
+                    failedGame.ExitRequested -= Game_ExitRequested;
+                    try
+                    {
+                        failedGame.Shutdown();
+                    }
+                    catch
+                    {
+                        // Best effort cleanup of an incompletely started game.
+                    }
+                }
+
+                if (!IsFinishing)
+                    Finish();
+            }
         }
 
         void Game_ExitRequested(object sender, EventArgs e)
@@ -104,9 +136,17 @@ namespace Orts.Droid
         {
             if (game != null)
             {
-                game.ExitRequested -= Game_ExitRequested;
-                game.Shutdown();
+                var closingGame = game;
                 game = null;
+                closingGame.ExitRequested -= Game_ExitRequested;
+                try
+                {
+                    closingGame.Shutdown();
+                }
+                catch (Exception ex)
+                {
+                    Android.Util.Log.Error("OpenRails", "Error while closing game: " + ex);
+                }
             }
             base.OnDestroy();
         }
