@@ -129,12 +129,18 @@ namespace ORTS.Common
                 entries = BuildDirectoryCache(directory);
             }
             if (entries != null && entries.TryGetValue(name, out var match))
-                return match;
+            {
+                if (File.Exists(match) || Directory.Exists(match))
+                    return match;
+            }
 
             // The entry may have been added after the directory was cached; refresh once.
             entries = BuildDirectoryCache(directory);
             if (entries != null && entries.TryGetValue(name, out match))
-                return match;
+            {
+                if (File.Exists(match) || Directory.Exists(match))
+                    return match;
+            }
             return null;
         }
 

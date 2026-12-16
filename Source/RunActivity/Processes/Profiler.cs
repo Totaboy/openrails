@@ -72,16 +72,26 @@ namespace Orts.Processes
             }
             catch { }
 
+#if WINDOWS
 #pragma warning disable 618 // Although obsolete GetCurrentThreadId() is required to link to ProcessThread
-            foreach (ProcessThread thread in Process.GetCurrentProcess().Threads)
+            try
             {
-                if (thread.Id == AppDomain.GetCurrentThreadId())
+                foreach (ProcessThread thread in Process.GetCurrentProcess().Threads)
                 {
-                    ProcessThread = thread;
-                    break;
+                    if (thread.Id == AppDomain.GetCurrentThreadId())
+                    {
+                        ProcessThread = thread;
+                        break;
+                    }
                 }
             }
+            catch (Exception)
+            {
+                // CPU timing is diagnostic only; never fail the calling process thread.
+                ProcessThread = null;
+            }
 #pragma warning restore 618
+#endif
         }
 
         public void Start()

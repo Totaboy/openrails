@@ -422,6 +422,7 @@ namespace Orts.Viewer3D
                 TrackProfile = new TrProfile(viewer);
                 return;
             }
+            filespec = OrtsPath.Resolve(filespec);
             FileInfo fileInfo = new FileInfo(filespec);
             if (!fileInfo.Exists)
             {
