@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Open Rails.  If not, see <http://www.gnu.org/licenses/>.
 
+using ORTS.Common;
 using Orts.Formats.Msts;
 using System;
 using System.Collections.Generic;
@@ -51,7 +52,7 @@ namespace Orts.Simulation.Signalling
 
             // get filename in Uppercase
 
-            SFileName = Path.GetFileName(SignalWorldItem.FileName).ToUpperInvariant();
+            SFileName = Path.GetFileName(OrtsPath.Normalize(SignalWorldItem.FileName)).ToUpperInvariant();
 
             // search defined shapes in SIGCFG to find signal definition
 

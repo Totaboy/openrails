@@ -122,7 +122,7 @@ namespace Orts.Viewer3D
                             // out of known selector directories.
                             var directory = Path.GetDirectoryName(depthPath);
                             if (string.IsNullOrEmpty(directory) || !SelectorDirectoryNames.Contains(Path.GetFileName(directory))) break;
-                            depthPath = Path.Combine(Path.GetDirectoryName(directory), Path.GetFileName(depthPath));
+                            depthPath = OrtsPath.Combine(Path.GetDirectoryName(directory), Path.GetFileName(depthPath));
                         }
                         if (required) Trace.TraceWarning("Ignored missing texture file: {0}", path);
                     }

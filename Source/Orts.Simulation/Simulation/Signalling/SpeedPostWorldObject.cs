@@ -1,4 +1,5 @@
-﻿using Orts.Formats.Msts;
+﻿using ORTS.Common;
+using Orts.Formats.Msts;
 using System.IO;
 
 namespace Orts.Simulation.Signalling
@@ -10,7 +11,7 @@ namespace Orts.Simulation.Signalling
         public SpeedPostWorldObject(SpeedPostObj speedPostItem)
         {
             // get filename in Uppercase
-            SFileName = Path.GetFileName(speedPostItem.FileName).ToUpperInvariant();
+            SFileName = Path.GetFileName(OrtsPath.Normalize(speedPostItem.FileName)).ToUpperInvariant();
         }
 
         public SpeedPostWorldObject(SpeedPostWorldObject other)

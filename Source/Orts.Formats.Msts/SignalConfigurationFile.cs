@@ -1169,7 +1169,7 @@ namespace Orts.Formats.Msts
         public SignalShape(STFReader stf)
         {
             stf.MustMatch("(");
-            ShapeFileName = Path.GetFileName(stf.ReadString()).ToUpper();
+            ShapeFileName = Path.GetFileName(OrtsPath.Normalize(stf.ReadString())).ToUpperInvariant();
             Description = stf.ReadString();
             stf.ParseBlock(new STFReader.TokenProcessor[] {
                 new STFReader.TokenProcessor("signalsubobjs", ()=>{ SignalSubObjs = ReadSignalSubObjects(stf); }),
