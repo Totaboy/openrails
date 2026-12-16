@@ -564,6 +564,15 @@ namespace Orts.Viewer3D.Controls
         {
             ScalePercent = Viewer.Settings.ControlPanelScale;
             var requestedScale = MathHelper.Clamp(ScalePercent / 100f, 0.6f, 2f);
+#if ANDROID
+            // The panel is laid out in device pixels. On high density Android screens a
+            // scale of 1 would make the text unreadably large for its boxes and the touch
+            // targets much too small, so the density is applied as a base scale. The
+            // available display size still caps the result below.
+            var density = ORTS.Common.Platform.PlatformServices.Current.ScreenMetrics.Density;
+            if (density > 1f)
+                requestedScale *= density;
+#endif
             var referenceWidth = Mode == PanelMode.Full ? FullWidth : BasicWidth;
             var availableScale = Math.Min((displaySize.X - 16f) / referenceWidth, (displaySize.Y - 40f) / ReferenceHeight);
             var scale = Math.Min(requestedScale, Math.Max(availableScale, 0.45f));

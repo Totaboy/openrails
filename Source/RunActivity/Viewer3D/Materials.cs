@@ -152,6 +152,7 @@ namespace Orts.Viewer3D
         /// <returns>The <see cref="Texture2D"/> created from the given <paramref name="path"/> or a missing placeholder.</returns>
         public static Texture2D LoadInternal(GraphicsDevice graphicsDevice, string path)
         {
+            path = OrtsPath.Resolve(path);
             if (!OrtsPath.FileExists(path))
             {
                 Trace.TraceError("Missing internal file: {0}", path);

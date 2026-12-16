@@ -90,8 +90,14 @@ namespace Orts.Viewer3D.Processes
             Game.Window.Title = "Open Rails";
             GraphicsDeviceManager = new GraphicsDeviceManager(game);
 
-            var windowSizeParts = Game.Settings.WindowSize.Split(new[] { 'x' }, 2);
-            GameWindowSize = new Point(Convert.ToInt32(windowSizeParts[0]), Convert.ToInt32(windowSizeParts[1]));
+            // A malformed WindowSize setting must not prevent the game from starting.
+            var windowSizeParts = (Game.Settings.WindowSize ?? "").Split(new[] { 'x' }, 2);
+            if (windowSizeParts.Length == 2
+                && int.TryParse(windowSizeParts[0], out var windowWidth) && windowWidth > 0
+                && int.TryParse(windowSizeParts[1], out var windowHeight) && windowHeight > 0)
+                GameWindowSize = new Point(windowWidth, windowHeight);
+            else
+                GameWindowSize = new Point(1024, 768);
 
             FrameRate = new SmoothedData();
             FrameTime = new SmoothedDataWithPercentiles();
@@ -109,6 +115,18 @@ namespace Orts.Viewer3D.Processes
             GraphicsDeviceManager.PreferredDepthStencilFormat = DepthFormat.Depth24Stencil8;
             GraphicsDeviceManager.IsFullScreen = Game.Settings.FullScreen;
             GraphicsDeviceManager.PreferMultiSampling = (AntiAliasingMethod)Game.Settings.AntiAliasing != AntiAliasingMethod.None;
+#if ANDROID
+            // The Android view always fills the display; desktop window sizes do not apply.
+            // Give MonoGame the real display size and keep the single EGL surface simple.
+            var metrics = PlatformServices.Current.ScreenMetrics;
+            if (!metrics.IsEmpty)
+            {
+                GraphicsDeviceManager.PreferredBackBufferWidth = Math.Max(metrics.Width, metrics.Height);
+                GraphicsDeviceManager.PreferredBackBufferHeight = Math.Min(metrics.Width, metrics.Height);
+            }
+            GraphicsDeviceManager.IsFullScreen = true;
+            GraphicsDeviceManager.PreferMultiSampling = false;
+#endif
             GraphicsDeviceManager.HardwareModeSwitch = false; // for fast full-screen Alt-Tab switching
             GraphicsDeviceManager.PreparingDeviceSettings += new EventHandler<PreparingDeviceSettingsEventArgs>(GDM_PreparingDeviceSettings);
 
@@ -131,6 +149,11 @@ namespace Orts.Viewer3D.Processes
             e.GraphicsDeviceInformation.GraphicsProfile = e.GraphicsDeviceInformation.Adapter.IsProfileSupported(GraphicsProfile.HiDef) ? GraphicsProfile.HiDef : GraphicsProfile.Reach;
 
             var pp = e.GraphicsDeviceInformation.PresentationParameters;
+#if ANDROID
+            // No multisampling on Android unless a future setting explicitly enables it;
+            // the EGL configuration is chosen with the same flag in PreferMultiSampling.
+            pp.MultiSampleCount = 0;
+#else
             switch ((AntiAliasingMethod)Game.Settings.AntiAliasing)
             {
                 case AntiAliasingMethod.None:
@@ -152,8 +175,17 @@ namespace Orts.Viewer3D.Processes
                     pp.MultiSampleCount = 32;
                     break;
             }
+#endif
 
             isFullScreen = pp.IsFullScreen;
+#if ANDROID
+            var metrics = PlatformServices.Current.ScreenMetrics;
+            if (!metrics.IsEmpty)
+            {
+                pp.BackBufferWidth = Math.Max(metrics.Width, metrics.Height);
+                pp.BackBufferHeight = Math.Min(metrics.Width, metrics.Height);
+            }
+#else
             if (pp.IsFullScreen)
             {
 #if WINDOWS
@@ -171,6 +203,7 @@ namespace Orts.Viewer3D.Processes
                 pp.BackBufferWidth = GameWindowSize.X;
                 pp.BackBufferHeight = GameWindowSize.Y;
             }
+#endif
         }
 
         internal void Start()
