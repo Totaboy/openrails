@@ -90,7 +90,19 @@ namespace Orts.Viewer3D.Processes
         {
             Profiler.SetThread();
 
-            OpenAL.Initialize();
+            try
+            {
+                OpenAL.Initialize();
+            }
+            catch (Exception ex)
+            {
+                // An audio initialization failure (for example no usable OpenAL device) must not
+                // terminate the whole process; continue the simulation silently instead.
+                Trace.TraceError("Unable to initialize OpenAL; continuing without sound: {0}", ex);
+                Game.WatchdogProcess.Unregister(WatchdogToken);
+                State.SignalTerminate();
+                return;
+            }
 
             while (true)
             {

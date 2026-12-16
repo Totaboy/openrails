@@ -425,8 +425,13 @@ namespace Orts.Viewer3D
             //}
             int[] attribs = new int[0];
             IntPtr device = alcOpenDevice(null);
+            if (device == IntPtr.Zero)
+                throw new InvalidOperationException("OpenAL could not open an audio device.");
             IntPtr context = alcCreateContext(device, attribs);
-            alcMakeContextCurrent(context);
+            if (context == IntPtr.Zero)
+                throw new InvalidOperationException("OpenAL could not create an audio context.");
+            if (alcMakeContextCurrent(context) == AL_FALSE)
+                throw new InvalidOperationException("OpenAL could not make the audio context current.");
 
             // Note: Must use custom marshalling here because the returned strings must NOT be automatically deallocated by runtime.
             Trace.TraceInformation("Initialized OpenAL {0}; device '{1}' by '{2}'", Marshal.PtrToStringAnsi(alGetString(AL_VERSION)), Marshal.PtrToStringAnsi(alGetString(AL_RENDERER)), Marshal.PtrToStringAnsi(alGetString(AL_VENDOR)));
@@ -442,9 +447,12 @@ namespace Orts.Viewer3D
         /// </summary>
         private static void CheckMaxSourcesConfig()
         {
-            string configFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "alsoft.ini");
             try
             {
+                string configFolder = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                if (string.IsNullOrEmpty(configFolder))
+                    configFolder = ORTS.Common.Platform.PlatformServices.Current.SettingsDirectory;
+                string configFile = Path.Combine(configFolder, "alsoft.ini");
                 StringBuilder result = new StringBuilder(255);
                 if (ORTS.Common.NativeMethods.GetPrivateProfileString("General", "sources", string.Empty, result, 255, configFile) > 0)
                 {

@@ -500,7 +500,20 @@ namespace ORTS.Settings
                 CustomDefaultValues["LoggingPath"] = UserDataFolder;
                 CustomDefaultValues["ScreenshotPath"] = Path.Combine(UserDataFolder, "Screenshots");
             }
-            CustomDefaultValues["Multiplayer_User"] = Environment.UserName;
+            try
+            {
+                var userName = Environment.UserName;
+                if (!string.IsNullOrWhiteSpace(userName))
+                {
+                    CustomDefaultValues["Multiplayer_User"] = userName.Trim();
+                }
+            }
+            catch
+            {
+                // Environment.UserName is not available on every mobile host.
+            }
+            if (!CustomDefaultValues.ContainsKey("Multiplayer_User"))
+                CustomDefaultValues["Multiplayer_User"] = "Player";
             Load(options);
             Folders = new FolderSettings(options);
             Input = new InputSettings(options);

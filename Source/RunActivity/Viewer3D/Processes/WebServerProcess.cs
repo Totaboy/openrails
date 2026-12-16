@@ -79,15 +79,18 @@ namespace Orts.Viewer3D.Processes
                 using (EmbedIO.WebServer server = WebServer.CreateWebServer($"http://*:{Game.Settings.WebServerPort}", myWebContentPath()))
                     server.RunAsync(StopServer.Token).Wait();
             }
-            catch(AggregateException ex)
+            catch(Exception ex)
             {
-                if (ex.InnerException is SocketException)
+                if (ex is AggregateException aggregate && aggregate.InnerException is SocketException
+                    || ex.InnerException is SocketException)
                 {
                     Trace.TraceWarning($"Port {Game.Settings.WebServerPort} is already in use. Continuing without webserver");
                 }
                 else
                 {
-                    throw ex;
+                    // On Android (and other platforms without a desktop HTTP listener stack) the
+                    // webserver is optional; a failure here must never take the whole game down.
+                    Trace.TraceWarning($"Unable to start webserver: {ex.Message}. Continuing without webserver");
                 }
             }
         }

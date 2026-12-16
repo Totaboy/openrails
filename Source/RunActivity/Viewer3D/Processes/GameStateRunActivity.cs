@@ -832,13 +832,21 @@ namespace Orts.Viewer3D.Processes
                 }
                 logFileName = GetFilePath(settings, fileName);
 
-                // Ensure we start with an empty file.
-                if (!appendLog)
-                    File.Delete(logFileName);
-                // Make Console.Out go to the log file AND the output stream.
-                Console.SetOut(new FileTeeLogger(logFileName, Console.Out));
-                // Make Console.Error go to the new Console.Out.
-                Console.SetError(Console.Out);
+                try
+                {
+                    // Ensure we start with an empty file.
+                    if (!appendLog)
+                        File.Delete(logFileName);
+                    // Make Console.Out go to the log file AND the output stream.
+                    Console.SetOut(new FileTeeLogger(logFileName, Console.Out));
+                    // Make Console.Error go to the new Console.Out.
+                    Console.SetError(Console.Out);
+                }
+                catch (Exception ex)
+                {
+                    // Logging must never prevent the game from starting.
+                    Console.WriteLine("Unable to open log file '{0}': {1}", logFileName, ex.Message);
+                }
             }
 
             // Captures Trace.Trace* calls and others and formats.
