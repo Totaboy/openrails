@@ -35,20 +35,48 @@ namespace Orts.Common.Scripting
     public class ScriptManager
     {
         readonly IDictionary<string, Assembly> Scripts = new Dictionary<string, Assembly>();
-        static readonly string[] ReferenceAssemblies =
-            ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
-                .Split(Path.PathSeparator)
-                .Where(path => string.Equals(
-                    Path.GetDirectoryName(path),
-                    Path.GetDirectoryName(typeof(object).Assembly.Location),
-                    StringComparison.OrdinalIgnoreCase))
-                .Concat(new[]
-                {
-                    typeof(ORTS.Common.ElapsedTime).Assembly.Location,
-                    typeof(ORTS.Scripting.Api.Timer).Assembly.Location,
-                })
-                .ToArray();
-        static MetadataReference[] References = ReferenceAssemblies.Select(r => MetadataReference.CreateFromFile(r)).ToArray();
+        static MetadataReference[] References = CreateReferences();
+
+        /// <summary>
+        /// Collects the assemblies the script compiler compiles against. On mobile hosts
+        /// assemblies live inside the application package rather than as files on disk, so
+        /// this is best effort: without metadata references scripts are skipped with a
+        /// diagnostic instead of failing the static initializer of this class.
+        /// </summary>
+        static MetadataReference[] CreateReferences()
+        {
+            try
+            {
+                var trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
+                if (string.IsNullOrEmpty(trustedAssemblies))
+                    return Array.Empty<MetadataReference>();
+
+                var coreAssemblyPath = typeof(object).Assembly.Location;
+                var coreDirectory = string.IsNullOrEmpty(coreAssemblyPath) ? null : Path.GetDirectoryName(coreAssemblyPath);
+
+                var assemblyPaths = trustedAssemblies
+                    .Split(Path.PathSeparator)
+                    .Where(File.Exists)
+                    .Where(path => coreDirectory == null || string.Equals(
+                        Path.GetDirectoryName(path),
+                        coreDirectory,
+                        StringComparison.OrdinalIgnoreCase))
+                    .Concat(new[]
+                    {
+                        typeof(ORTS.Common.ElapsedTime).Assembly.Location,
+                        typeof(ORTS.Scripting.Api.Timer).Assembly.Location,
+                    })
+                    .Where(path => !string.IsNullOrEmpty(path) && File.Exists(path))
+                    .Distinct(StringComparer.OrdinalIgnoreCase);
+
+                return assemblyPaths.Select(r => MetadataReference.CreateFromFile(r)).ToArray();
+            }
+            catch (Exception error)
+            {
+                Trace.TraceWarning("Unable to initialise script compiler references: {0}", error.Message);
+                return Array.Empty<MetadataReference>();
+            }
+        }
         static CSharpCompilationOptions CompilationOptions = new CSharpCompilationOptions(
             OutputKind.DynamicallyLinkedLibrary,
             optimizationLevel: Debugger.IsAttached ? OptimizationLevel.Debug : OptimizationLevel.Release);
@@ -73,13 +101,14 @@ namespace Orts.Common.Scripting
 
             if (path == null || path == "")
                 return null;
-            
+
+            var scriptFilePath = OrtsPath.Resolve(path);
             path = path.ToLowerInvariant();
 
             var type = String.Format("{0}.{1}", nameSpace, Path.GetFileNameWithoutExtension(path).Replace('-', '_'));
 
             if (!Scripts.ContainsKey(path))
-                Scripts[path] = CompileScript(new string[] { path });
+                Scripts[path] = CompileScript(new string[] { scriptFilePath });
             return Scripts[path]?.CreateInstance(type, true);
         }
 
@@ -90,7 +119,7 @@ namespace Orts.Common.Scripting
             var symbolsName = Path.ChangeExtension(scriptName, "pdb");
             try
             {
-                var syntaxTrees = path.Select(file => CSharpSyntaxTree.ParseText(File.ReadAllText(file), null, file, Encoding.UTF8));
+                var syntaxTrees = path.Select(file => CSharpSyntaxTree.ParseText(File.ReadAllText(OrtsPath.Resolve(file)), null, file, Encoding.UTF8));
                 var compilation = CSharpCompilation.Create(
                     scriptName,
                     syntaxTrees,
