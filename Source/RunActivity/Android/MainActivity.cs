@@ -227,7 +227,7 @@ namespace Orts.Droid
 
             var header = AddCard(layout, null, HeaderColor);
             var title = AddText(header, "OPEN RAILS", 30f, AccentColor, true, 0, 2);
-            title.SetLetterSpacing(0.08f);
+            title.LetterSpacing = 0.08f;
             AddText(header, "Android Edition", 14f, TextColor, false, 0, 2);
             AddText(header, "Unofficial GPLv3 port", 11f, MutedColor, false, 0, 0);
 
@@ -304,7 +304,7 @@ namespace Orts.Droid
             startButton.Click += (sender, e) => StartSelected();
 
             var footer = AddText(layout, "Use the system Back button to leave the game and return here.", 11f, MutedColor, false, 12, 0);
-            footer.SetGravity(GravityFlags.CenterHorizontal);
+            footer.Gravity = GravityFlags.CenterHorizontal;
         }
 
         LinearLayout AddCard(LinearLayout parent, string title, Color? fill = null)
@@ -320,7 +320,7 @@ namespace Orts.Droid
             if (!string.IsNullOrEmpty(title))
             {
                 var heading = AddText(card, title, 12f, AccentColor, true, 0, 8);
-                heading.SetLetterSpacing(0.12f);
+                heading.LetterSpacing = 0.12f;
             }
 
             return card;
@@ -343,7 +343,7 @@ namespace Orts.Droid
         TextView AddFieldLabel(LinearLayout parent, string text)
         {
             var label = AddText(parent, text, 11f, MutedColor, true, 8, 2);
-            label.SetLetterSpacing(0.08f);
+            label.LetterSpacing = 0.08f;
             return label;
         }
 
