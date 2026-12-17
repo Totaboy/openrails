@@ -9,8 +9,8 @@
     <ImportWindowsDesktopTargets Condition="'$(TargetFramework)' == 'net6-windows'">true</ImportWindowsDesktopTargets>
     <!-- Android packaging -->
     <ApplicationId>org.openrails.android</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidApplication Condition="'$(TargetFramework)' == 'net8.0-android'">true</AndroidApplication>
     <!-- Publishing is only meaningful for the Windows desktop app via the launcher; the APK must be publishable. -->

@@ -37,6 +37,7 @@ using MenuConsist = ORTS.Menu.Consist;
 using MenuFolder = ORTS.Menu.Folder;
 using MenuPath = ORTS.Menu.Path;
 using MenuRoute = ORTS.Menu.Route;
+using AndroidUri = Android.Net.Uri;
 
 using ORTS.Common;
 namespace Orts.Droid
@@ -58,6 +59,18 @@ namespace Orts.Droid
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
     public class MainActivity : Android.App.Activity
     {
+        const int ImportFolderRequest = 4107;
+
+        static readonly Color BackgroundColor = Color.Rgb(14, 17, 22);
+        static readonly Color CardColor = Color.Rgb(23, 29, 36);
+        static readonly Color HeaderColor = Color.Rgb(26, 34, 43);
+        static readonly Color FieldColor = Color.Rgb(31, 39, 48);
+        static readonly Color BorderColor = Color.Rgb(48, 60, 72);
+        static readonly Color AccentColor = Color.Rgb(232, 197, 71);
+        static readonly Color TextColor = Color.Rgb(245, 247, 250);
+        static readonly Color MutedColor = Color.Rgb(154, 166, 178);
+        static readonly Color StartColor = Color.Rgb(46, 125, 91);
+
         sealed class RouteEntry
         {
             public readonly MenuFolder Folder;
@@ -70,11 +83,50 @@ namespace Orts.Droid
             }
         }
 
+        sealed class DarkSpinnerAdapter : ArrayAdapter<string>
+        {
+            readonly MainActivity owner;
+
+            public DarkSpinnerAdapter(MainActivity owner, IEnumerable<string> items)
+                : base(owner, Android.Resource.Layout.SimpleSpinnerItem, items.ToArray())
+            {
+                this.owner = owner;
+                SetDropDownViewResource(Android.Resource.Layout.SimpleSpinnerDropDownItem);
+            }
+
+            public override View GetView(int position, View convertView, ViewGroup parent)
+            {
+                var view = base.GetView(position, convertView, parent);
+                Style(view, false);
+                return view;
+            }
+
+            public override View GetDropDownView(int position, View convertView, ViewGroup parent)
+            {
+                var view = base.GetDropDownView(position, convertView, parent);
+                Style(view, true);
+                return view;
+            }
+
+            void Style(View view, bool dropdown)
+            {
+                if (view is TextView text)
+                {
+                    text.SetTextColor(TextColor);
+                    text.SetTextSize(Android.Util.ComplexUnitType.Sp, 14f);
+                    text.SetPadding(owner.Dp(10), owner.Dp(8), owner.Dp(10), owner.Dp(8));
+                    if (dropdown)
+                        text.SetBackgroundColor(FieldColor);
+                }
+            }
+        }
+
         UserSettings settings;
 
         TextView pathText;
         TextView statusText;
         TextView detailsText;
+        TextView routeDetailsText;
         Spinner routeSpinner;
         Spinner activitySpinner;
         LinearLayout exploreSection;
@@ -83,7 +135,9 @@ namespace Orts.Droid
         EditText timeEdit;
         Spinner seasonSpinner;
         Spinner weatherSpinner;
+        Button importButton;
         Button startButton;
+        bool importInProgress;
 
         readonly List<RouteEntry> routes = new List<RouteEntry>();
         readonly List<MenuActivity> activities = new List<MenuActivity>();
@@ -161,96 +215,181 @@ namespace Orts.Droid
         void BuildUi()
         {
             var scroll = new ScrollView(this);
-            scroll.SetBackgroundColor(Color.Rgb(18, 22, 26));
+            scroll.SetBackgroundColor(BackgroundColor);
+            scroll.FillViewport = true;
 
-            var layout = new LinearLayout(this);
-            layout.Orientation = Orientation.Vertical;
+            var layout = new LinearLayout(this) { Orientation = Orientation.Vertical };
             var pad = Dp(16);
             layout.SetPadding(pad, pad, pad, pad);
             scroll.AddView(layout, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
             SetContentView(scroll);
 
-            AddLabel(layout, "Open Rails", true);
+            var header = AddCard(layout, null, HeaderColor);
+            var title = AddText(header, "OPEN RAILS", 30f, AccentColor, true, 0, 2);
+            title.SetLetterSpacing(0.08f);
+            AddText(header, "Android Edition", 14f, TextColor, false, 0, 2);
+            AddText(header, "Unofficial GPLv3 port", 11f, MutedColor, false, 0, 0);
 
-            AddLabel(layout, "Content folder (copy your MSTS / Open Rails content here; visible in your file manager under Android/media):");
-            pathText = AddLabel(layout, PlatformServices.Current.ContentRoot ?? "");
-            pathText.SetTextColor(Color.Rgb(235, 225, 140));
+            var contentCard = AddCard(layout, "CONTENT");
+            pathText = AddText(contentCard, PlatformServices.Current.ContentRoot ?? "", 12f, AccentColor, false, 0, 8);
+            pathText.SetTextIsSelectable(true);
+            AddText(contentCard, "Import routes, trains, activities or complete addon folders from any folder on the device.", 12f, MutedColor, false, 0, 10);
 
-            var buttonRow = new LinearLayout(this);
-            buttonRow.Orientation = Orientation.Horizontal;
-            AddView(layout, buttonRow);
+            importButton = AddButton(contentCard, "Import folder", true);
+            importButton.Click += (sender, e) => PickImportFolder();
 
-            var copyButton = new Button(this) { Text = "Copy path" };
-            copyButton.Click += (sender, e) => CopyContentPath();
-            buttonRow.AddView(copyButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
-
-            var rescanButton = new Button(this) { Text = "Rescan" };
+            var contentButtons = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+            AddView(contentCard, contentButtons);
+            var rescanButton = AddButton(contentButtons, "Rescan", false, 1f);
             rescanButton.Click += (sender, e) => ReloadRoutes();
-            buttonRow.AddView(rescanButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
+            var copyButton = AddButton(contentButtons, "Copy path", false, 1f);
+            copyButton.Click += (sender, e) => CopyContentPath();
 
-            statusText = AddLabel(layout, "");
-            statusText.SetTextColor(Color.Rgb(180, 186, 192));
+            statusText = AddText(contentCard, "", 12f, MutedColor, false, 8, 0);
 
-            AddLabel(layout, "Route:");
-            routeSpinner = new Spinner(this);
-            AddView(layout, routeSpinner);
+            var routeCard = AddCard(layout, "ROUTE");
+            routeSpinner = AddSpinner(routeCard);
             routeSpinner.ItemSelected += (sender, e) =>
             {
                 if (e.Position >= 0 && e.Position < routes.Count)
                     SelectRoute(routes[e.Position]);
             };
+            routeDetailsText = AddText(routeCard, "", 12f, MutedColor, false, 6, 0);
 
-            AddLabel(layout, "Activity / explore mode:");
-            activitySpinner = new Spinner(this);
-            AddView(layout, activitySpinner);
+            var activityCard = AddCard(layout, "ACTIVITY");
+            activitySpinner = AddSpinner(activityCard);
             activitySpinner.ItemSelected += (sender, e) =>
             {
                 if (e.Position >= 0 && e.Position < activities.Count)
                     SelectActivity(activities[e.Position]);
             };
+            detailsText = AddText(activityCard, "", 12f, MutedColor, false, 6, 0);
 
-            detailsText = AddLabel(layout, "");
-            detailsText.SetTextColor(Color.Rgb(180, 186, 192));
-
-            exploreSection = new LinearLayout(this);
-            exploreSection.Orientation = Orientation.Vertical;
-            AddView(layout, exploreSection);
+            exploreSection = AddCard(layout, "EXPLORE OPTIONS");
             exploreSection.Visibility = ViewStates.Gone;
 
-            AddLabel(exploreSection, "Path:");
-            pathSpinner = new Spinner(this);
-            AddView(exploreSection, pathSpinner);
+            AddFieldLabel(exploreSection, "Path");
+            pathSpinner = AddSpinner(exploreSection);
             pathSpinner.ItemSelected += (sender, e) => UpdateStartEnabled();
 
-            AddLabel(exploreSection, "Consist:");
-            consistSpinner = new Spinner(this);
-            AddView(exploreSection, consistSpinner);
+            AddFieldLabel(exploreSection, "Consist");
+            consistSpinner = AddSpinner(exploreSection);
             consistSpinner.ItemSelected += (sender, e) => UpdateStartEnabled();
 
-            AddLabel(exploreSection, "Start time (hh:mm):");
-            timeEdit = new EditText(this);
-            timeEdit.Text = "12:00";
-            timeEdit.SetTextColor(Color.White);
+            AddFieldLabel(exploreSection, "Start time (hh:mm)");
+            timeEdit = new EditText(this) { Text = "12:00" };
+            timeEdit.SetTextColor(TextColor);
+            timeEdit.SetTextSize(Android.Util.ComplexUnitType.Sp, 15f);
+            timeEdit.SetSingleLine(true);
+            timeEdit.Background = Rounded(FieldColor, BorderColor, 10);
+            timeEdit.SetPadding(Dp(12), Dp(8), Dp(12), Dp(8));
             AddView(exploreSection, timeEdit);
 
-            AddLabel(exploreSection, "Season:");
-            seasonSpinner = new Spinner(this);
-            AddView(exploreSection, seasonSpinner);
+            AddFieldLabel(exploreSection, "Season");
+            seasonSpinner = AddSpinner(exploreSection);
             SetSpinnerItems(seasonSpinner, new[] { "Spring", "Summer", "Autumn", "Winter" });
             seasonSpinner.SetSelection(1);
 
-            AddLabel(exploreSection, "Weather:");
-            weatherSpinner = new Spinner(this);
-            AddView(exploreSection, weatherSpinner);
+            AddFieldLabel(exploreSection, "Weather");
+            weatherSpinner = AddSpinner(exploreSection);
             SetSpinnerItems(weatherSpinner, new[] { "Clear", "Snow", "Rain" });
             weatherSpinner.SetSelection(0);
 
-            startButton = new Button(this) { Text = "Start" };
-            startButton.Enabled = false;
-            AddView(layout, startButton);
+            startButton = AddButton(layout, "START", true);
+            startButton.SetTextSize(Android.Util.ComplexUnitType.Sp, 17f);
+            startButton.SetMinimumHeight(Dp(54));
+            startButton.Background = Rounded(StartColor, StartColor, 12);
+            startButton.SetTextColor(Color.White);
             startButton.Click += (sender, e) => StartSelected();
 
-            AddLabel(layout, "Use the system Back button to leave the game and return here.");
+            var footer = AddText(layout, "Use the system Back button to leave the game and return here.", 11f, MutedColor, false, 12, 0);
+            footer.SetGravity(GravityFlags.CenterHorizontal);
+        }
+
+        LinearLayout AddCard(LinearLayout parent, string title, Color? fill = null)
+        {
+            var card = new LinearLayout(this) { Orientation = Orientation.Vertical };
+            card.SetPadding(Dp(14), Dp(14), Dp(14), Dp(14));
+            card.Background = Rounded(fill ?? CardColor, BorderColor, 14);
+
+            var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+            lp.SetMargins(0, Dp(10), 0, 0);
+            parent.AddView(card, lp);
+
+            if (!string.IsNullOrEmpty(title))
+            {
+                var heading = AddText(card, title, 12f, AccentColor, true, 0, 8);
+                heading.SetLetterSpacing(0.12f);
+            }
+
+            return card;
+        }
+
+        TextView AddText(LinearLayout parent, string text, float sizeSp, Color color, bool bold = false, int topMarginDp = 0, int bottomMarginDp = 0)
+        {
+            var view = new TextView(this) { Text = text };
+            view.SetTextColor(color);
+            view.SetTextSize(Android.Util.ComplexUnitType.Sp, sizeSp);
+            if (bold)
+                view.SetTypeface(Typeface.Default, TypefaceStyle.Bold);
+
+            var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+            lp.SetMargins(0, Dp(topMarginDp), 0, Dp(bottomMarginDp));
+            parent.AddView(view, lp);
+            return view;
+        }
+
+        TextView AddFieldLabel(LinearLayout parent, string text)
+        {
+            var label = AddText(parent, text, 11f, MutedColor, true, 8, 2);
+            label.SetLetterSpacing(0.08f);
+            return label;
+        }
+
+        Button AddButton(LinearLayout parent, string text, bool primary, float weight = 0f)
+        {
+            var button = new Button(this) { Text = text };
+            button.SetAllCaps(false);
+            button.SetTextSize(Android.Util.ComplexUnitType.Sp, 14f);
+            button.SetTextColor(primary ? BackgroundColor : TextColor);
+            button.SetMinimumHeight(Dp(46));
+            button.SetPadding(Dp(10), Dp(8), Dp(10), Dp(8));
+            button.Background = Rounded(primary ? AccentColor : FieldColor, primary ? AccentColor : BorderColor, 10);
+
+            if (weight > 0f)
+            {
+                var lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, weight);
+                lp.SetMargins(Dp(4), 0, Dp(4), Dp(8));
+                parent.AddView(button, lp);
+            }
+            else
+            {
+                AddView(parent, button);
+            }
+
+            return button;
+        }
+
+        Spinner AddSpinner(LinearLayout parent)
+        {
+            var spinner = new Spinner(this);
+            spinner.Background = Rounded(FieldColor, BorderColor, 10);
+            spinner.SetPadding(Dp(10), Dp(4), Dp(10), Dp(4));
+            spinner.SetMinimumHeight(Dp(48));
+
+            var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
+            lp.SetMargins(0, Dp(2), 0, Dp(6));
+            parent.AddView(spinner, lp);
+            return spinner;
+        }
+
+        GradientDrawable Rounded(Color fill, Color stroke, int radiusDp)
+        {
+            var drawable = new GradientDrawable();
+            drawable.SetColor(fill);
+            drawable.SetCornerRadius(Dp(radiusDp));
+            drawable.SetStroke(Dp(1), stroke);
+            return drawable;
         }
 
         int Dp(int value)
@@ -260,15 +399,7 @@ namespace Orts.Droid
 
         TextView AddLabel(LinearLayout parent, string text, bool heading = false)
         {
-            var label = new TextView(this);
-            label.Text = text;
-            label.SetTextColor(heading ? Color.Rgb(235, 225, 140) : Color.White);
-            if (heading)
-                label.SetTextSize(Android.Util.ComplexUnitType.Sp, 24f);
-            var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent);
-            lp.SetMargins(0, Dp(heading ? 0 : 10), 0, Dp(4));
-            parent.AddView(label, lp);
-            return label;
+            return AddText(parent, text, heading ? 24f : 14f, heading ? AccentColor : TextColor, heading, heading ? 0 : 10, 4);
         }
 
         void AddView(LinearLayout parent, View view)
@@ -280,9 +411,7 @@ namespace Orts.Droid
 
         void SetSpinnerItems(Spinner spinner, IEnumerable<string> items)
         {
-            var adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, items.ToArray());
-            adapter.SetDropDownViewResource(Android.Resource.Layout.SimpleSpinnerDropDownItem);
-            spinner.Adapter = adapter;
+            spinner.Adapter = new DarkSpinnerAdapter(this, items);
         }
 
         void ShowToast(string message)
@@ -308,6 +437,141 @@ namespace Orts.Droid
             }
         }
 
+        void PickImportFolder()
+        {
+            if (importInProgress)
+                return;
+
+            var intent = new Intent(Intent.ActionOpenDocumentTree);
+            intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantPersistableUriPermission);
+            intent.PutExtra("android.content.extra.SHOW_ADVANCED", true);
+            StartActivityForResult(intent, ImportFolderRequest);
+        }
+
+        protected override void OnActivityResult(int requestCode, Result resultCode, Intent data)
+        {
+            base.OnActivityResult(requestCode, resultCode, data);
+
+            if (requestCode != ImportFolderRequest || resultCode != Result.Ok || data?.Data == null)
+                return;
+
+            var uri = data.Data;
+            try
+            {
+                ContentResolver.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission);
+            }
+            catch (Exception ex)
+            {
+                // Not every provider grants persistable access; the copy can still proceed.
+                Android.Util.Log.Error("OpenRails", "Unable to persist import permission: " + ex);
+            }
+
+            ShowImportModeDialog(uri);
+        }
+
+        void ShowImportModeDialog(AndroidUri uri)
+        {
+            var items = new List<string>
+            {
+                "Auto-detect (recommended)",
+                "Merge into content folder",
+                "Install as a new route",
+            };
+            var modes = new List<ImportMode>
+            {
+                ImportMode.Auto,
+                ImportMode.ContentRoot,
+                ImportMode.NewRoute,
+            };
+
+            if (currentRouteEntry != null)
+            {
+                items.Add("Merge into selected route");
+                modes.Add(ImportMode.SelectedRoute);
+            }
+
+            var selected = 0;
+            var builder = new AlertDialog.Builder(this);
+            builder.SetTitle("Import folder");
+            builder.SetSingleChoiceItems(items.ToArray(), selected, (sender, e) => selected = e.Which);
+            builder.SetPositiveButton("Import", (sender, e) =>
+            {
+                if (selected >= 0 && selected < modes.Count)
+                    StartImport(uri, modes[selected]);
+            });
+            builder.SetNegativeButton("Cancel", (sender, e) => { });
+            builder.Show();
+        }
+
+        void StartImport(AndroidUri uri, ImportMode mode)
+        {
+            if (importInProgress)
+                return;
+
+            var root = PlatformServices.Current.ContentRoot;
+            if (string.IsNullOrEmpty(root))
+            {
+                ShowToast("The content folder is not available.");
+                return;
+            }
+
+            var routeFolder = currentRouteEntry != null
+                ? System.IO.Path.GetFileName(currentRouteEntry.Route.Path)
+                : null;
+            var resolver = ContentResolver;
+
+            importInProgress = true;
+            if (importButton != null)
+                importButton.Enabled = false;
+            statusText.Text = "Importing selected folder...";
+
+            Task.Run(() =>
+            {
+                try
+                {
+                    var result = ContentImporter.Import(resolver, uri, root, mode, routeFolder, message =>
+                    {
+                        RunOnUiThread(() =>
+                        {
+                            if (!destroyed)
+                                statusText.Text = message;
+                        });
+                    });
+
+                    RunOnUiThread(() =>
+                    {
+                        if (destroyed)
+                            return;
+
+                        importInProgress = false;
+                        if (importButton != null)
+                            importButton.Enabled = true;
+
+                        var message = String.Format(CultureInfo.InvariantCulture, "Imported {0} file(s).", result.Files);
+                        statusText.Text = message;
+                        ShowToast(message);
+                        ReloadRoutes();
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Android.Util.Log.Error("OpenRails", "Import failed: " + ex);
+                    RunOnUiThread(() =>
+                    {
+                        if (destroyed)
+                            return;
+
+                        importInProgress = false;
+                        if (importButton != null)
+                            importButton.Enabled = true;
+
+                        statusText.Text = "Import failed: " + ex.Message;
+                        ShowToast("Import failed: " + ex.Message);
+                    });
+                }
+            });
+        }
+
         void ReloadRoutes()
         {
             if (scanningRoutes)
@@ -327,6 +591,7 @@ namespace Orts.Droid
             currentActivity = null;
             exploreSection.Visibility = ViewStates.Gone;
             detailsText.Text = "";
+            routeDetailsText.Text = "";
             startButton.Enabled = false;
             routeSpinner.Adapter = MakeEmptyAdapter();
             activitySpinner.Adapter = MakeEmptyAdapter();
@@ -367,7 +632,7 @@ namespace Orts.Droid
 
         ArrayAdapter<string> MakeEmptyAdapter()
         {
-            return new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleSpinnerItem, new string[0]);
+            return new DarkSpinnerAdapter(this, new string[0]);
         }
 
         void ApplyRoutes(List<RouteEntry> found, bool hasRoutesFolder, string error)
@@ -414,6 +679,7 @@ namespace Orts.Droid
                 consistSpinner.Adapter = MakeEmptyAdapter();
                 exploreSection.Visibility = ViewStates.Gone;
                 detailsText.Text = "";
+                routeDetailsText.Text = "";
                 UpdateStartEnabled();
                 return;
             }
@@ -431,6 +697,9 @@ namespace Orts.Droid
             consistSpinner.Adapter = MakeEmptyAdapter();
             exploreSection.Visibility = ViewStates.Gone;
             detailsText.Text = "";
+            routeDetailsText.Text = String.IsNullOrEmpty(entry.Route.Description)
+                ? entry.Route.Name
+                : entry.Route.Description;
             UpdateStartEnabled();
             statusText.Text = "Scanning activities...";
 
@@ -541,8 +810,8 @@ namespace Orts.Droid
                 exploreSection.Visibility = ViewStates.Gone;
                 detailsText.Text = String.IsNullOrEmpty(activity.Description)
                     ? "Activity: " + activity.Name
-                    : activity.Description;
-                statusText.Text = "Route: " + entry.Route.Name + " - ready.";
+                    : activity.Name + "\n" + activity.Description;
+                statusText.Text = "Ready to start - route: " + entry.Route.Name;
             }
         }
 
