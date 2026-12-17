@@ -43,16 +43,56 @@ namespace Orts.Droid
             if (!string.IsNullOrEmpty(files))
                 SettingsDirectory = Path.Combine(files, "OpenRails");
 
-            // MSTS content cannot live inside the APK, so it is read from the app specific
-            // external folder, which is writable without any runtime permission. Fall back
-            // to the private files directory if external storage is not mounted.
+            // Android 11+ blocks file managers from browsing Android/data, so content kept
+            // there cannot easily be copied onto the device. The app specific media folder
+            // (Android/media/<package>) is still visible to file managers and needs no
+            // runtime permission. Fall back to the legacy external folder or the private
+            // files directory if external storage is not mounted or writable.
+            string mediaRoot = null;
+            var mediaDirs = context.GetExternalMediaDirs();
+            if (mediaDirs != null)
+            {
+                foreach (var dir in mediaDirs)
+                {
+                    var path = dir?.AbsolutePath;
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        mediaRoot = Path.Combine(path, "OpenRails");
+                        break;
+                    }
+                }
+            }
+
             var external = context.GetExternalFilesDir(null)?.AbsolutePath;
-            if (!string.IsNullOrEmpty(external))
-                ContentRoot = Path.Combine(external, "OpenRails");
+            var legacyRoot = !string.IsNullOrEmpty(external) ? Path.Combine(external, "OpenRails") : null;
+
+            // Keep using content already present in the legacy Android/data folder, but
+            // otherwise prefer the file manager accessible Android/media folder.
+            var legacyHasContent = !string.IsNullOrEmpty(legacyRoot) && Directory.Exists(Path.Combine(legacyRoot, "ROUTES"));
+            var mediaHasContent = !string.IsNullOrEmpty(mediaRoot) && Directory.Exists(Path.Combine(mediaRoot, "ROUTES"));
+            if (legacyHasContent && !mediaHasContent)
+                ContentRoot = legacyRoot;
+            else if (!string.IsNullOrEmpty(mediaRoot) && EnsureDirectory(mediaRoot))
+                ContentRoot = mediaRoot;
+            else if (!string.IsNullOrEmpty(legacyRoot))
+                ContentRoot = legacyRoot;
             else if (!string.IsNullOrEmpty(files))
                 ContentRoot = Path.Combine(files, "OpenRails");
             else
                 ContentRoot = Path.Combine(System.IO.Path.GetTempPath(), "OpenRails");
+        }
+
+        static bool EnsureDirectory(string path)
+        {
+            try
+            {
+                Directory.CreateDirectory(path);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         /// <summary>

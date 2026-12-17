@@ -172,7 +172,7 @@ namespace Orts.Droid
 
             AddLabel(layout, "Open Rails", true);
 
-            AddLabel(layout, "Content folder (copy your MSTS / Open Rails content here):");
+            AddLabel(layout, "Content folder (copy your MSTS / Open Rails content here; visible in your file manager under Android/media):");
             pathText = AddLabel(layout, PlatformServices.Current.ContentRoot ?? "");
             pathText.SetTextColor(Color.Rgb(235, 225, 140));
 
