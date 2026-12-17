@@ -5,6 +5,9 @@ on:
   push:
     branches: [android]
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     # The Android workload is not available for linux-arm64, so the APK is built on a
@@ -82,3 +85,26 @@ jobs:
           name: openrails-android-apk
           path: artifacts/*.apk
           if-no-files-found: warn
+
+      # A release asset can be downloaded directly on a phone, while the Actions
+      # artifact is a ZIP that needs a GitHub login to fetch.
+      - name: Publish APK to GitHub Release
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $apk = Get-ChildItem artifacts -Filter "*-Signed.apk" | Select-Object -First 1
+          if (-not $apk) { throw "No signed APK found in artifacts" }
+          $asset = "OpenRails-android-debug-signed.apk"
+          Copy-Item $apk.FullName $asset -Force
+          $tag = "android-latest"
+          $title = "Open Rails Android (debug signed)"
+          $notes = "Debug-signed Android APK from commit ${{ github.sha }}. Uninstall older test builds before installing because the CI debug signing key changes between runs. Put MSTS / Open Rails content in Android/media/org.openrails.android/OpenRails."
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $asset --title $title --notes $notes
+          } else {
+            gh release upload $tag $asset --clobber
+            gh release edit $tag --title $title --notes $notes
+          }
